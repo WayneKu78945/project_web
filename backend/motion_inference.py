@@ -1,0 +1,377 @@
+import os
+import sys
+import threading
+import warnings
+from pathlib import Path
+
+import cv2
+import numpy as np
+import torch
+from ultralytics import YOLO
+
+
+warnings.filterwarnings(
+    "ignore",
+    message=r"Fail to import ``MultiScaleDeformableAttention``.*",
+    category=UserWarning,
+    module=r"mmcv\.cnn\.bricks\.transformer",
+)
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+BACKEND_DIR = Path(__file__).resolve().parent
+
+MODEL_PATH = BACKEND_DIR / "motion_detect_model.pth"
+CONFIG_PATH = BACKEND_DIR / "motion_config.py"
+LABEL_NAMES = ("low", "mid", "high")
+CLASS_TO_TS = np.array([22.80, 35.67, 45.58], dtype=np.float32)
+POSE_MODEL_FILES = {
+    "small": ("yolo26n-pose.pt", "yolo26n.pt"),
+    "middle": ("yolo26m-pose.pt", "yolo26m.pt"),
+    "large": ("yolo26x-pose.pt", "yolo26x.pt"),
+}
+POSE_MODEL_ENV = {
+    "small": "YOLO_POSE_SMALL_PATH",
+    "middle": "YOLO_POSE_MIDDLE_PATH",
+    "large": "YOLO_POSE_LARGE_PATH",
+}
+
+POSE_CONFIDENCE_THRESHOLD = 0.5
+INVALID_KEYPOINTS = (0, 1, 2, 3, 4)
+
+ONE_EURO_MIN_CUTOFF = 1.4
+ONE_EURO_BETA = 0.04
+ONE_EURO_D_CUTOFF = 1.0
+CONF_GATING_THRESHOLD = 0.3
+
+_lock = threading.Lock()
+_pose_models = {}
+_recognizer = None
+_device = None
+
+
+_old_torch_load = torch.load
+
+
+def _torch_load_patch(*args, **kwargs):
+    kwargs.setdefault("weights_only", False)
+    return _old_torch_load(*args, **kwargs)
+
+
+torch.load = _torch_load_patch
+
+
+class OneEuroFilter:
+    def __init__(
+        self,
+        min_cutoff=ONE_EURO_MIN_CUTOFF,
+        beta=ONE_EURO_BETA,
+        d_cutoff=ONE_EURO_D_CUTOFF,
+        num_keypoints=17,
+        conf_threshold=CONF_GATING_THRESHOLD,
+    ):
+        self.min_cutoff = min_cutoff
+        self.beta = beta
+        self.d_cutoff = d_cutoff
+        self.num_keypoints = num_keypoints
+        self.conf_threshold = conf_threshold
+        self.x_prev = None
+        self.dx_prev = None
+        self.initialized = False
+
+    def _smoothing_factor(self, elapsed, cutoff):
+        r = 2 * np.pi * cutoff * elapsed
+        return r / (r + 1)
+
+    def _exponential_smoothing(self, alpha, value, previous):
+        return alpha * value + (1 - alpha) * previous
+
+    def update(self, keypoints, conf_scores=None, dt=1 / 30):
+        keypoints = keypoints.astype(np.float32)
+
+        if not self.initialized:
+            self.x_prev = keypoints.copy()
+            self.dx_prev = np.zeros_like(keypoints)
+            self.initialized = True
+            return self.x_prev
+
+        update_mask = (
+            conf_scores >= self.conf_threshold
+            if conf_scores is not None
+            else np.ones(self.num_keypoints, dtype=bool)
+        )
+
+        for i in range(self.num_keypoints):
+            if not update_mask[i]:
+                continue
+
+            dx = (keypoints[i] - self.x_prev[i]) / dt
+            alpha_d = self._smoothing_factor(dt, self.d_cutoff)
+            dx_hat = self._exponential_smoothing(alpha_d, dx, self.dx_prev[i])
+
+            speed = np.linalg.norm(dx_hat)
+            cutoff = self.min_cutoff + self.beta * speed
+            alpha = self._smoothing_factor(dt, cutoff)
+            x_hat = self._exponential_smoothing(alpha, keypoints[i], self.x_prev[i])
+
+            self.x_prev[i] = x_hat
+            self.dx_prev[i] = dx_hat
+
+        return self.x_prev.copy()
+
+
+def _add_mmaction_candidates_to_path():
+    candidates = [
+        BACKEND_DIR / "mmaction2",
+        BASE_DIR / "mmaction2",
+        Path(r"C:\Users\Ku\Desktop\project_2\mmaction2"),
+    ]
+    for candidate in candidates:
+        if candidate.exists():
+            sys.path.insert(0, str(candidate))
+            break
+
+
+def _normalize_model_size(model_size):
+    aliases = {
+        "s": "small",
+        "small": "small",
+        "n": "small",
+        "yolo26n": "small",
+        "m": "middle",
+        "mid": "middle",
+        "middle": "middle",
+        "medium": "middle",
+        "yolo26m": "middle",
+        "l": "large",
+        "large": "large",
+        "x": "large",
+        "yolo26x": "large",
+    }
+    normalized = aliases.get(str(model_size or "large").strip().lower())
+    if normalized is None:
+        allowed = ", ".join(POSE_MODEL_FILES.keys())
+        raise ValueError(f"Unknown pose model size '{model_size}'. Use one of: {allowed}.")
+    return normalized
+
+
+def _resolve_pose_model_path(model_size):
+    model_size = _normalize_model_size(model_size)
+    env_paths = [
+        os.environ.get(POSE_MODEL_ENV[model_size]),
+        os.environ.get("YOLO_POSE_MODEL_PATH") if model_size == "large" else None,
+    ]
+    candidates = [Path(path) for path in env_paths if path]
+
+    for filename in POSE_MODEL_FILES[model_size]:
+        candidates.extend(
+            [
+                BACKEND_DIR / filename,
+                BASE_DIR / filename,
+                Path(r"C:\Users\Ku\Desktop\project_2") / filename,
+            ]
+        )
+
+    for candidate in candidates:
+        if candidate and candidate.exists():
+            return str(candidate), model_size
+
+    expected = " or ".join(POSE_MODEL_FILES[model_size])
+    raise FileNotFoundError(
+        f"Missing YOLO pose model for '{model_size}'. Put {expected} in backend/ "
+        f"or set {POSE_MODEL_ENV[model_size]}."
+    )
+
+
+def _load_models(model_size="large"):
+    global _recognizer, _device
+
+    model_size = _normalize_model_size(model_size)
+    if model_size in _pose_models and _recognizer is not None:
+        return _pose_models[model_size], _recognizer, _device, model_size
+
+    with _lock:
+        if model_size in _pose_models and _recognizer is not None:
+            return _pose_models[model_size], _recognizer, _device, model_size
+
+        if not MODEL_PATH.exists():
+            raise FileNotFoundError(f"Missing model checkpoint: {MODEL_PATH}")
+        if not CONFIG_PATH.exists():
+            raise FileNotFoundError(f"Missing model config: {CONFIG_PATH}")
+
+        _add_mmaction_candidates_to_path()
+        from mmaction.apis import init_recognizer
+
+        _device = "cuda" if torch.cuda.is_available() else "cpu"
+        pose_model_path, model_size = _resolve_pose_model_path(model_size)
+        pose_model = YOLO(pose_model_path)
+        pose_model.to(_device)
+        _pose_models[model_size] = pose_model
+
+        if _recognizer is None:
+            _recognizer = init_recognizer(
+                str(CONFIG_PATH), str(MODEL_PATH), device=_device
+            )
+
+        return pose_model, _recognizer, _device, model_size
+
+
+def _get_center_person(results, frame_width, frame_height):
+    if not results or len(results[0].keypoints.xy) == 0:
+        return None, None
+
+    frame_center_x = frame_width / 2
+    frame_center_y = frame_height / 2
+
+    all_keypoints = results[0].keypoints.xy
+    all_confs = results[0].keypoints.conf
+
+    min_distance = float("inf")
+    center_person_idx = 0
+
+    for i, keypoints in enumerate(all_keypoints):
+        kpts_np = keypoints.cpu().numpy()
+        left_hip = kpts_np[11]
+        right_hip = kpts_np[12]
+        person_center_x = (left_hip[0] + right_hip[0]) / 2
+        person_center_y = (left_hip[1] + right_hip[1]) / 2
+        distance = np.sqrt(
+            (person_center_x - frame_center_x) ** 2
+            + (person_center_y - frame_center_y) ** 2
+        )
+
+        if distance < min_distance:
+            min_distance = distance
+            center_person_idx = i
+
+    keypoints = all_keypoints[center_person_idx].cpu().numpy()
+    conf = (
+        all_confs[center_person_idx].cpu().numpy()
+        if all_confs is not None
+        else np.ones(17, dtype=np.float32)
+    )
+    return keypoints, conf
+
+
+def _extract_skeleton(video_path, pose_model, device):
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        raise RuntimeError(f"Cannot open video: {video_path}")
+
+    width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    if fps <= 0:
+        fps = 30.0
+
+    dt = 1.0 / fps
+    smoother = OneEuroFilter()
+    all_keypoints = []
+    all_scores = []
+
+    try:
+        while cap.isOpened():
+            ok, frame = cap.read()
+            if not ok:
+                break
+
+            results = pose_model.predict(
+                frame,
+                conf=POSE_CONFIDENCE_THRESHOLD,
+                verbose=False,
+                device=device,
+            )
+            keypoints, scores = _get_center_person(results, width, height)
+
+            if keypoints is None:
+                keypoints = np.zeros((17, 2), dtype=np.float32)
+                scores = np.zeros(17, dtype=np.float32)
+            else:
+                keypoints = keypoints.astype(np.float32)
+                scores = scores.astype(np.float32)
+
+            for invalid_idx in INVALID_KEYPOINTS:
+                scores[invalid_idx] = 0.0
+
+            keypoints = smoother.update(keypoints, conf_scores=scores, dt=dt)
+            all_keypoints.append(keypoints)
+            all_scores.append(scores)
+    finally:
+        cap.release()
+
+    if not all_keypoints:
+        raise RuntimeError("No readable frames found in uploaded video.")
+
+    keypoint = np.array(all_keypoints, dtype=np.float32)[np.newaxis, ...]
+    keypoint_score = np.array(all_scores, dtype=np.float32)[np.newaxis, ...]
+
+    return keypoint, keypoint_score, (height, width), keypoint.shape[1]
+
+
+def _get_pred_scores(result):
+    if hasattr(result, "pred_score"):
+        scores = result.pred_score
+    elif hasattr(result, "pred_scores"):
+        scores = result.pred_scores
+    else:
+        raise AttributeError("MMACTION result has no pred_score or pred_scores.")
+
+    if isinstance(scores, torch.Tensor):
+        scores = scores.detach().float().cpu().numpy()
+    else:
+        scores = np.asarray(scores, dtype=np.float32)
+
+    scores = np.squeeze(scores).astype(np.float32)
+    if scores.shape != (3,):
+        raise ValueError(f"Unexpected score shape: {scores.shape}")
+    return scores
+
+
+def _score_to_label(score):
+    if score <= 30:
+        return 0
+    if score < 42:
+        return 1
+    return 2
+
+
+def predict_video_score(video_path, model_size="large"):
+    pose_model, recognizer, device, model_size = _load_models(model_size)
+    _add_mmaction_candidates_to_path()
+    from mmaction.apis import inference_recognizer
+
+    keypoint, keypoint_score, img_shape, total_frames = _extract_skeleton(
+        video_path, pose_model, device
+    )
+
+    data = dict(
+        keypoint=keypoint,
+        keypoint_score=keypoint_score,
+        img_shape=img_shape,
+        original_shape=img_shape,
+        total_frames=total_frames,
+        label=-1,
+    )
+
+    result = inference_recognizer(recognizer, data)
+    probs = _get_pred_scores(result)
+    predicted_score = float((probs * CLASS_TO_TS).sum())
+    predicted_label = int(np.argmax(probs))
+    label_from_score = _score_to_label(predicted_score)
+
+    return {
+        "score": round(predicted_score, 2),
+        "predicted_label": predicted_label,
+        "predicted_label_name": LABEL_NAMES[predicted_label],
+        "predicted_label_from_score": label_from_score,
+        "predicted_label_from_score_name": LABEL_NAMES[label_from_score],
+        "confidence": round(float(np.max(probs)), 4),
+        "probabilities": {
+            "low": round(float(probs[0]), 4),
+            "mid": round(float(probs[1]), 4),
+            "high": round(float(probs[2]), 4),
+        },
+        "total_frames": int(total_frames),
+        "img_shape": [int(img_shape[0]), int(img_shape[1])],
+        "device": device,
+        "pose_model_size": model_size,
+    }

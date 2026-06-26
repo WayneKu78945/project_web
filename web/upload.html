@@ -2,37 +2,152 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <meta name = "viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>ai姿勢判定教練</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Video</title>
     <link rel="stylesheet" href="style.css">
   </head>
 
-  <body>
+  <body class="upload-page">
     <div class="content">
-      <div class="upload-background">
-        <label class="all-middle-upload-image">
-          <img src="upload_icon.png" alt="upload_icon">
-          <span class="all-middle-upload-text">只接受mp4格式喔</span>
-          <input id = "upload_video" type="file" accept=".mp4">
+      <div class="upload-background" id="upload_panel">
+        <input id="upload_video" type="file" accept=".mp4">
+
+        <label class="all-middle-upload-image" id="upload_prompt" for="upload_video">
+          <img src="upload_icon.png" alt="upload icon">
+          <span class="all-middle-upload-text">上傳 mp4 影片</span>
         </label>
-      
+
+        <div class="model-selector" id="model_selector">
+          <span>Pose model</span>
+          <label>
+            <input type="radio" name="pose_model_size" value="small">
+            <strong>small</strong>
+          </label>
+          <label>
+            <input type="radio" name="pose_model_size" value="middle">
+            <strong>middle</strong>
+          </label>
+          <label>
+            <input type="radio" name="pose_model_size" value="large" checked>
+            <strong>large</strong>
+          </label>
         </div>
-      </div>  
-      <nav class = "entry_bar">
+
+        <div class="upload-loading" id="upload_loading" aria-live="polite">
+          <div class="upload-spinner"></div>
+          <div class="upload-loading-title">正在分析影片</div>
+          <div class="upload-loading-subtitle" id="upload_loading_filename"></div>
+        </div>
+
+        <div class="upload-result" id="upload_result" aria-live="polite">
+          <div class="result-header">
+            <div>
+              <div class="result-title">分析結果</div>
+              <div class="result-filename" id="result_filename"></div>
+            </div>
+            <button class="result-upload-again" id="upload_again" type="button">重新上傳</button>
+          </div>
+
+          <div class="result-score-row">
+            <div class="result-score">
+              <span id="result_score">--</span>
+              <small>score</small>
+            </div>
+            <div class="result-label" id="result_label">--</div>
+          </div>
+
+          <div class="result-grid">
+            <div>
+              <span>檔案大小</span>
+              <strong id="result_size">--</strong>
+            </div>
+            <div>
+              <span>影片長度</span>
+              <strong id="result_duration">--</strong>
+            </div>
+            <div>
+              <span>信心值</span>
+              <strong id="result_confidence">--</strong>
+            </div>
+            <div>
+              <span>處理幀數</span>
+              <strong id="result_frames">--</strong>
+            </div>
+            <div>
+              <span>模型</span>
+              <strong id="result_model">--</strong>
+            </div>
+          </div>
+
+          <div class="probability-list">
+            <div>
+              <span>low</span>
+              <strong id="prob_low">--</strong>
+            </div>
+            <div>
+              <span>mid</span>
+              <strong id="prob_mid">--</strong>
+            </div>
+            <div>
+              <span>high</span>
+              <strong id="prob_high">--</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="inference-note" aria-label="AI inference time reference">
+        <p>AI推論時間會隨著影片長度、內容複雜程度跟檔案大小而改變</p>
+        <div class="inference-table-wrap">
+          <table class="inference-time-table">
+            <thead>
+              <tr>
+                <th>模型</th>
+                <th>30 秒影片</th>
+                <th>60 秒影片</th>
+                <th>90 秒影片</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>small</th>
+                <td>30 秒</td>
+                <td>60 秒</td>
+                <td>90 秒</td>
+              </tr>
+              <tr>
+                <th>middle</th>
+                <td>40 秒</td>
+                <td>70 秒</td>
+                <td>110 秒</td>
+              </tr>
+              <tr>
+                <th>large</th>
+                <td>60 秒</td>
+                <td>110 秒</td>
+                <td class="approx-cell">160 秒<span>(約)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <nav class="entry_bar">
         <div class="bar_content">
-          <div class = "dropdown">
-            <div class = "nav_links">
-              <a href="index.html">專題介紹</a>
-              <a href="how_to_squat.html">深蹲正確姿勢</a>
-              <a href="upload.html">評分系統</a>
-              <a href="gnn_introduce.html">圖神經網路介紹</a>
-              <a href="yolo_introduce.html">YOLO電腦視覺模型介紹</a>
+          <div class="dropdown">
+            <div class="nav_links">
+              <a href="index.html">首頁</a>
+              <a href="how_to_squat.html">深蹲教學</a>
+              <a href="upload.html">上傳分析</a>
+              <a href="gnn_introduce.html">GNN 介紹</a>
+              <a href="yolo_introduce.html">YOLO 介紹</a>
               <a href="about_us.html">關於我們</a>
             </div>
           </div>
         </div>
       </nav>
-      <img class="bottom-right-icon" src="K&N_without_background.png" alt="K_AND_N_ICON">
+
+      <img class="bottom-right-icon" src="K&N_without_background.png" alt="K and N icon">
     </div>
 
     <script src="index.js"></script>
