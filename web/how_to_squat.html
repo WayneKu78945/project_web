@@ -1,32 +1,111 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="UTF-8">
-    <meta name = "viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>ai姿勢判定教練</title>
-    <link rel="stylesheet" href="style.css">
-  </head>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>深蹲正確姿勢</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="how_to_squat.css">
+</head>
 
-  <body>
-    <div class="content">
-      <div class="test">test</div>
-      <nav class = "entry_bar">
-        <div class="bar_content">
-          <div class = "dropdown">
-            <div class = "nav_links">
-              <a href="index.html">專題介紹</a>
-              <a href="how_to_squat.html">深蹲正確姿勢</a>
-              <a href="upload.html">評分系統</a>
-              <a href="gnn_introduce.html">圖神經網路介紹</a>
-              <a href="yolo_introduce.html">YOLO電腦視覺模型介紹</a>
-              <a href="about_us.html">關於我們</a>
-            </div>
+<body>
+  <div class="content">
+
+    <nav class="entry_bar">
+      <div class="bar_content">
+        <div class="dropdown">
+          <div class="nav_links">
+            <a href="index.html">首頁</a>
+            <a href="project_introduce.html">專題介紹</a>
+            <a href="upload.html">評分系統</a>
+            <a href="cnn_introduce.html">CNN介紹</a>
+            <a href="yolo_introduce.html">YOLO介紹</a>
+            <a href="about_us.html">關於我們</a>
           </div>
         </div>
-      </nav>
-      <img class="bottom-right-icon" src="K&N_without_background.png" alt="K_AND_N_ICON">
-    </div>
+      </div>
+    </nav>
 
-    <script src="index.js"></script>
-  </body>
-</html>
+    <section class="squat-hero">
+      <h1>深蹲正確姿勢</h1>
+    </section>
+
+    <section class="squat-section">
+      <div class="squat-image">
+        <img src="squat_pose.png" alt="深蹲姿勢關鍵點示意圖">
+      </div>
+
+      <div class="squat-text">
+        <h2>正確深蹲 5 步驟</h2>
+
+        <div class="step-card">
+          <img src="image_squat/squat_1.png" alt="雙腳與肩同寬">
+          <div>
+            <h3>1. 雙腳與肩同寬</h3>
+            <p>雙腳打開約與肩同寬，腳尖可朝前或微微外八。</p>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <img src="image_squat/squat_2.png" alt="重心放在整個腳掌">
+          <div>
+            <h3>2. 重心放在整個腳掌</h3>
+            <p>腳底平貼地面，不要踮腳，也不要只壓在腳跟。</p>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <img src="image_squat/squat_3.png" alt="臀部往後坐">
+          <div>
+            <h3>3. 臀部往後坐</h3>
+            <p>想像後方有椅子，臀部自然往後坐下，不要只用膝蓋帶動。</p>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <img src="image_squat/squat_4.png" alt="保持挺胸與背部穩定">
+          <div>
+            <h3>4. 保持挺胸與背部穩定</h3>
+            <p>上半身保持自然挺直，避免過度前傾或駝背。</p>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <img src="image_squat/squat_5.png" alt="控制呼吸">
+          <div>
+            <h3>5. 控制呼吸</h3>
+            <p>下蹲時吸氣，站起時吐氣，動作保持穩定。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mistake-section">
+      <h2>常見錯誤姿勢</h2>
+
+      <div class="mistake-grid">
+        <div class="mistake-card">
+          <img src="image_squat/mistake_1.png" alt="站距錯誤">
+          <h3>站距錯誤</h3>
+          <p>雙腳太窄或太寬，都可能影響深蹲穩定度。</p>
+        </div>
+
+        <div class="mistake-card">
+          <img src="image_squat/mistake_2.png" alt="重心不穩">
+          <h3>重心不穩</h3>
+          <p>踮腳、腳跟離地，或重心只壓在腳跟，都會影響發力。</p>
+        </div>
+
+        <div class="mistake-card">
+          <img src="image_squat/mistake_3.png" alt="上半身過度前傾">
+          <h3>上半身過度前傾</h3>
+          <p>背部過度前傾可能增加腰部壓力，建議保持胸口打開。</p>
+        </div>
+      </div>
+    </section>
+
+    <img class="bottom-right-icon" src="K&N_without_background.png" alt="K_AND_N_ICON">
+
+  </div>
+</body>
+</html> 

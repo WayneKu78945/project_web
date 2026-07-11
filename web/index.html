@@ -5,26 +5,132 @@
     <meta name = "viewport" content="width=device-width, initial-scale=1.0"/>
     <title>ai姿勢判定教練</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="index.css">
   </head>
 
   <body>
     <div class="content">
-      <div class="test">test</div>
+      <!-- <div class="test">test</div> -->
       <nav class = "entry_bar">
         <div class="bar_content">
           <div class = "dropdown">
             <div class = "nav_links">
-              <a href="index.html">專題介紹</a>
+              <a href="project_introduce.html">專題介紹</a>
               <a href="how_to_squat.html">深蹲正確姿勢</a>
               <a href="upload.html">評分系統</a>
-              <a href="gnn_introduce.html">圖神經網路介紹</a>
+              <!--a href="gnn_introduce.html">圖神經網路介紹</a> -->
               <a href="yolo_introduce.html">YOLO電腦視覺模型介紹</a>
               <a href="about_us.html">關於我們</a>
             </div>
           </div>
         </div>
       </nav>
-      <img class="bottom-right-icon" src="K&N_without_background.png" alt="K_AND_N_ICON">
+
+        <section class="hero">
+          <div class="hero-left">
+            <h1>PoseVision AI</h1>
+            <h2>AI 姿勢判定系統</h2>
+
+            <p>
+              即時分析深蹲姿勢，自動進行動作評分，
+              提供改善建議，幫助使用者提升訓練品質。
+            </p>
+
+            <a href="upload.html" class="hero-button">
+              開始評分 →
+            </a>
+          </div>
+
+          <div class="hero-right">
+            <div class="score-panel">
+            <p>
+              姿勢總分
+            </p>
+
+            <div class="score-circle">92</div>
+            <span>
+              優秀！
+            </span>
+          </div>
+
+          <div class="phone phone-main">
+            <div class="phone-top">深蹲辨識中 ●</div>
+
+            <div class="pose-area">
+              <div class="person-line head"></div>
+              <div class="person-line body"></div>
+              <div class="person-line arm"></div>
+              <div class="person-line leg1"></div>
+              <div class="person-line leg2"></div>
+            </div>
+
+            <div class="phone-time">00:34</div>
+            <div class="phone-note">正在分析動作...</div>
+          </div>
+
+          <div class="phone phone-analyze">
+            <div class="phone-title">動作分析</div>
+
+            <div class="analysis-row">
+            <span>膝蓋角度</span>
+            <strong>87°</strong>
+          </div>
+
+          <div class="analysis-row">
+            <span>髖部角度</span>
+            <strong>73°</strong>
+          </div>
+
+          <div class="analysis-row">
+            <span>背部角度</span>
+            <strong>12°</strong>
+          </div>
+
+          <div class="progress">
+            <div></div>
+          </div>
+
+          <p class="suggestion">
+            深蹲深度良好，背部可再挺直一些。
+          </p>
+        </div>
+
+        <div class="training-card">
+          <span>本週訓練</span>
+          <strong>12 次</strong>
+        </div>
+
+        <div class="ball ball-one"></div>
+        <div class="ball ball-two"></div>
+        <div class="ball ball-three"></div>
+
+      </div>
+    </section>
+
+    <!-- 功能特色 -->
+    <section class="feature-section">
+      <div class="feature-card reveal">
+        <h3>YOLO Pose 人體偵測</h3>
+        <p>偵測人體關鍵點，取得動作姿勢中的身體位置資訊。</p>
+      </div>
+
+      <div class="feature-card reveal">
+        <h3>姿勢分析</h3>
+        <p>利用影像辨識模型分析運動姿勢，判斷動作是否正確。</p>
+      </div>
+
+      <div class="feature-card reveal">
+        <h3>AI 智慧評分</h3>
+        <p>自動產生姿勢分數與改善建議，協助使用者提升訓練品質。</p>
+      </div>
+    </section>
+
+    <!-- Logo -->
+    <img class="bottom-right-icon"
+         src="K&N_without_background.png"
+         alt="K_AND_N_ICON">
+           
+      <!--img class="bottom-right-icon" src="K&N_without_background.png" alt="K_AND_N_ICON">-->
     </div>
 
     <script src="index.js"></script>

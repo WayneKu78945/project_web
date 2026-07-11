@@ -1,0 +1,233 @@
+/*==============================
+    Hero
+==============================*/
+
+.project-hero{
+
+    width:90%;
+    max-width:1200px;
+
+    margin:160px auto 120px;
+
+    text-align:center;
+
+}
+
+.small-title{
+
+    color:#6B4CFF;
+
+    font-size:20px;
+
+    font-weight:700;
+
+    letter-spacing:2px;
+
+}
+
+.project-hero h1{
+
+    font-size:64px;
+
+    margin-top:20px;
+
+    color:#111827;
+
+}
+
+.project-hero p{
+
+    width:70%;
+
+    margin:auto;
+
+    margin-top:30px;
+
+    line-height:2;
+
+    font-size:22px;
+
+    color:#4B5563;
+
+}
+
+/*==============================
+    Section
+==============================*/
+
+.project-section{
+
+    width:90%;
+
+    max-width:1200px;
+
+    margin:auto;
+
+    margin-bottom:120px;
+
+}
+
+.project-section h2{
+
+    text-align:center;
+
+    font-size:42px;
+
+    margin-bottom:60px;
+
+}
+
+
+/*==============================
+    Background
+==============================*/
+
+.intro-box{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    gap:80px;
+
+}
+
+
+.intro-image{
+
+  width: 45%;
+  height: 420px;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 20px 45px rgba(0,0,0,.15);
+
+}
+
+.intro-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+
+.intro-text{
+
+    width:55%;
+
+}
+
+.intro-text h3{
+
+    font-size:36px;
+
+    margin-bottom:30px;
+
+}
+
+.intro-text p{
+
+    font-size:20px;
+
+    line-height:2;
+
+    color:#4B5563;
+
+}
+
+
+/*==============================
+    Flow
+==============================*/
+
+.flow-box{
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    gap:25px;
+
+}
+
+.flow-card{
+
+    width:180px;
+
+    height:200px;
+
+    border-radius:25px;
+
+    background:white;
+
+    box-shadow:0 15px 35px rgba(0,0,0,.08);
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    align-items:center;
+
+}
+
+.flow-icon{
+
+    font-size:48px;
+
+    margin-bottom:20px;
+
+}
+
+.arrow{
+
+    font-size:40px;
+
+    color:#6B4CFF;
+
+}
+
+/*==============================
+    Tech
+==============================*/
+
+.tech-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(3,1fr);
+
+    gap:30px;
+
+}
+
+
+.tech-card{
+
+    padding:40px;
+
+    background:white;
+
+    border-radius:25px;
+
+    box-shadow:0 15px 35px rgba(0,0,0,.08);
+
+}
+
+.tech-card h3{
+
+    margin-bottom:20px;
+
+}
+
+.tech-card p{
+
+    line-height:2;
+
+    color:#4B5563;
+
+}

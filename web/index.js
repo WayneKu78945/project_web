@@ -173,3 +173,25 @@ function uploadFile(file, duration) {
       alert("Upload or inference failed: " + error.message);
     });
 }
+
+
+// Scroll Animation
+const revealElements = document.querySelectorAll(".reveal");
+
+function revealOnScroll() {
+  for (let i = 0; i < revealElements.length; i++) {
+    const windowHeight = window.innerHeight;
+    const elementTop = revealElements[i].getBoundingClientRect().top;
+    const elementBottom = revealElements[i].getBoundingClientRect().bottom;
+    const revealPoint = 120;
+
+    if (elementTop < windowHeight - revealPoint && elementBottom > revealPoint) {
+      revealElements[i].classList.add("active");
+    } else {
+      revealElements[i].classList.remove("active");
+    }
+  }
+}
+
+window.addEventListener("scroll", revealOnScroll);
+revealOnScroll();

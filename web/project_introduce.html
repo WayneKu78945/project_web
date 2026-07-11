@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>專題介紹</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="project_introduce.css">
+  </head>
+
+  <body>
+    <div class="content">
+
+      <!-- 導覽列 -->
+      <nav class="entry_bar">
+        <div class="bar_content">
+          <div class="dropdown">
+            <div class="nav_links">
+              <a href="index.html">首頁</a>
+              <a href="how_to_squat.html">深蹲正確姿勢</a>
+              <a href="upload.html">評分系統</a>
+              <a href="gnn_introduce.html">CNN介紹</a>
+              <a href="yolo_introduce.html">YOLO介紹</a>
+              <a href="about_us.html">關於我們</a>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- 專題介紹 Hero -->
+      <section class="project-hero">
+        <p class="small-title">Project Introduction</p>
+        <h1>AI 姿勢判定系統</h1>
+        <p>
+          本系統結合 YOLO Pose 人體關鍵點偵測與 CNN 影像辨識技術，
+          自動分析深蹲姿勢並提供評分與改善建議。
+        </p>
+      </section>
+
+      <!-- 專題背景 -->
+      <section class="project-section">
+
+        <div class="intro-box">
+          <div class="intro-image">
+            <img src="squat_pose.png" alt="深蹲姿勢關鍵點示意圖">
+          </div>
+
+          <div class="intro-text">
+            <h3>為什麼需要 AI 姿勢判定？</h3>
+            <p>
+              許多使用者在健身或訓練時，容易因為姿勢不正確而造成運動傷害。
+              深蹲雖然是常見的訓練動作，但如果膝蓋、髖部或背部角度錯誤，
+              長期下來可能影響訓練效果。
+            </p>
+            <p>
+              因此我們的專題希望透過 AI 技術，協助使用者分析深蹲姿勢，
+              讓使用者即使沒有教練在旁，也可以獲得即時的姿勢回饋。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 系統流程 -->
+      <section class="project-section">
+        <h2>系統流程</h2>
+
+        <div class="flow-box">
+          <div class="flow-card">
+            <div class="flow-icon">📤</div>
+            <h3>上傳影片</h3>
+            <p>使用者上傳深蹲影片</p>
+          </div>
+
+          <div class="arrow">→</div>
+
+          <div class="flow-card">
+            <div class="flow-icon">🧍</div>
+            <h3>YOLO Pose</h3>
+            <p>偵測人體關鍵點</p>
+          </div>
+
+          <div class="arrow">→</div>
+
+          <div class="flow-card">
+            <div class="flow-icon">🧠</div>
+            <h3>CNN 分析</h3>
+            <p>判斷姿勢是否正確</p>
+          </div>
+
+          <div class="arrow">→</div>
+
+          <div class="flow-card">
+            <div class="flow-icon">📊</div>
+            <h3>AI 評分</h3>
+            <p>輸出分數與建議</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 核心技術 -->
+      <section class="project-section">
+        <h2>核心技術</h2>
+
+        <div class="tech-grid">
+          <div class="tech-card">
+            <h3>YOLO Pose</h3>
+            <p>
+              用於偵測人體關鍵點，取得深蹲過程中的身體位置與動作資訊。
+            </p>
+          </div>
+
+          <div class="tech-card">
+            <h3>CNN 影像辨識</h3>
+            <p>
+              利用卷積神經網路分析姿勢特徵，判斷使用者深蹲動作是否正確。
+            </p>
+          </div>
+
+          <div class="tech-card">
+            <h3>AI 評分系統</h3>
+            <p>
+              根據姿勢分析結果給予分數，並提供使用者改善建議。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Logo -->
+      <img class="bottom-right-icon"
+           src="K&N_without_background.png"
+           alt="K_AND_N_ICON">
+
+    </div>
+  </body>
+</html>
