@@ -14,28 +14,69 @@
 
       <!-- 導覽列 -->
       <nav class="entry_bar">
+
         <div class="bar_content">
-          <div class="dropdown">
+
+          <!-- 左側網站名稱 -->
+          <a class="site-name" href="index.html">
+            <img
+              src="K&N_without_background.png"
+              class="site-logo"
+              alt="K&N Logo">
+
+            <span>深蹲姿勢辨識系統</span>
+          </a>
+
+          <!-- 右側選單 -->
             <div class="nav_links">
-              <a href="index.html">首頁</a>
-              <a href="how_to_squat.html">深蹲正確姿勢</a>
-              <a href="upload.html">評分系統</a>
-              <a href="gnn_introduce.html">CNN介紹</a>
-              <a href="yolo_introduce.html">YOLO介紹</a>
-              <a href="about_us.html">關於我們</a>
-            </div>
+
+            <a href="index.html">
+              首頁
+            </a>
+
+            <a class="active" href="project_introduce.html">
+              專題介紹
+            </a>
+
+            <a href="how_to_squat.html">
+              深蹲正確姿勢
+            </a>
+
+            <a href="upload.html">
+              評分系統
+            </a>
+
+            <a href="about_us.html">
+              關於我們
+            </a>
+
           </div>
+
         </div>
+
       </nav>
 
       <!-- 專題介紹 Hero -->
       <section class="project-hero">
-        <p class="small-title">Project Introduction</p>
-        <h1>AI 姿勢判定系統</h1>
-        <p>
-          本系統結合 YOLO Pose 人體關鍵點偵測與 CNN 影像辨識技術，
-          自動分析深蹲姿勢並提供評分與改善建議。
-        </p>
+       <div class="project-hero-content">
+
+          <p class="project-label">PROJECT INTRODUCTION</p>
+
+          <h1>深蹲姿勢辨識系統</h1>
+
+          <p class="project-description">
+            結合電腦視覺、YOLO Pose 與圖神經網路技術，
+            自動辨識人體姿勢，分析深蹲動作並提供評分與回饋，
+            讓訓練更有效率。
+          </p>
+
+        </div>
+
+        
+    </div>
+
+  </div>
+
       </section>
 
       <!-- 專題背景 -->
@@ -60,6 +101,51 @@
           </div>
         </div>
       </section>
+
+
+       
+      <section class="project-section">
+
+        <span class="section-number">01</span>
+
+        <h2>系統架構</h2>
+
+      </section>
+
+      <section class="project-section">
+
+        <span class="section-number">02</span>
+
+          <h2>電腦視覺模型介紹</h2>
+
+      </section>
+
+      <section class="project-section">
+
+          <span class="section-number">03</span>
+
+          <h2>YOLO Pose 模型介紹</h2>
+
+      </section>
+
+      <section class="project-section">
+
+          <span class="section-number">04</span>
+
+          <h2>圖神經網路 (GNN) 介紹</h2>
+
+      </section>
+
+      <section class="project-section">
+
+          <span class="section-number">05</span>
+
+          <h2>成果展示</h2>
+
+      </section>
+
+
+
 
       <!-- 系統流程 -->
       <section class="project-section">
@@ -125,11 +211,6 @@
           </div>
         </div>
       </section>
-
-      <!-- Logo -->
-      <img class="bottom-right-icon"
-           src="K&N_without_background.png"
-           alt="K_AND_N_ICON">
 
     </div>
   </body>

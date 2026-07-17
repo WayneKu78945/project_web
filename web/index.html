@@ -1,138 +1,348 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="UTF-8">
-    <meta name = "viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>ai姿勢判定教練</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="index.css">
-  </head>
+<html lang="zh-Hant">
+<head>
+  
+  <meta charset="UTF-8">
 
-  <body>
-    <div class="content">
-      <!-- <div class="test">test</div> -->
-      <nav class = "entry_bar">
-        <div class="bar_content">
-          <div class = "dropdown">
-            <div class = "nav_links">
-              <a href="project_introduce.html">專題介紹</a>
-              <a href="how_to_squat.html">深蹲正確姿勢</a>
-              <a href="upload.html">評分系統</a>
-              <!--a href="gnn_introduce.html">圖神經網路介紹</a> -->
-              <a href="yolo_introduce.html">YOLO電腦視覺模型介紹</a>
-              <a href="about_us.html">關於我們</a>
-            </div>
-          </div>
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>深蹲姿勢辨識系統</title>
+
+
+
+  <!-- 全站共用 CSS -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- 首頁專用 CSS -->
+  <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+
+  <div class="content">
+
+    <!-- =========================
+         導覽列
+    ========================== -->
+    <nav class="entry_bar">
+
+      <div class="bar_content">
+
+        <!-- 左側網站名稱 -->
+        <a class="site-name" href="index.html">
+          <img
+              src="K&N_without_background.png"
+              class="site-logo"
+              alt="K&N Logo">
+
+          <span>深蹲姿勢辨識系統</span>
+        </a>
+
+        <!-- 右側選單 -->
+        <div class="nav_links">
+
+          <a class="active" href="index.html">
+            首頁
+          </a>
+
+          <a href="project_introduce.html">
+            專題介紹
+          </a>
+
+          <a href="how_to_squat.html">
+            深蹲正確姿勢
+          </a>
+
+          <a href="upload.html">
+            評分系統
+          </a>
+
+          <a href="about_us.html">
+            關於我們
+          </a>
+
         </div>
-      </nav>
 
-        <section class="hero">
-          <div class="hero-left">
-            <h1>PoseVision AI</h1>
-            <h2>AI 姿勢判定系統</h2>
+      </div>
 
-            <p>
-              即時分析深蹲姿勢，自動進行動作評分，
-              提供改善建議，幫助使用者提升訓練品質。
-            </p>
+    </nav>
 
-            <a href="upload.html" class="hero-button">
-              開始評分 →
+
+    <main>
+
+      <!-- =========================
+           首頁第一區塊 Hero
+      ========================== -->
+      <section class="hero">
+
+        <!-- 左側文字區 -->
+        <div class="hero-left">
+
+          <h1>
+            深蹲姿勢辨識系統
+          </h1>
+
+          <p class="hero-description">
+            只需上傳一段深蹲影片，<br>
+            系統即可完成姿勢分析、次數統計與評分。
+          </p>
+
+          <!-- 按鈕 -->
+          <div class="hero-actions">
+
+            <a
+              href="upload.html"
+              class="hero-button primary-button"
+            >
+              開始使用
             </a>
           </div>
 
-          <div class="hero-right">
-            <div class="score-panel">
-            <p>
-              姿勢總分
-            </p>
+        </div>
 
-            <div class="score-circle">92</div>
-            <span>
-              優秀！
-            </span>
-          </div>
 
-          <div class="phone phone-main">
-            <div class="phone-top">深蹲辨識中 ●</div>
+        <!-- =========================
+             右側分析畫面
+        ========================== -->
+        <div
+          class="hero-right"
+          aria-label="姿勢分析系統介面示意圖"
+        >
 
-            <div class="pose-area">
-              <div class="person-line head"></div>
-              <div class="person-line body"></div>
-              <div class="person-line arm"></div>
-              <div class="person-line leg1"></div>
-              <div class="person-line leg2"></div>
+          <!-- 主要 Dashboard -->
+          <div class="dashboard-shell">
+
+            <!-- Dashboard 標題 -->
+            <div class="dashboard-header">
+
+              <div>
+                <span class="dashboard-kicker">
+                  即時分析
+                </span>
+
+                <h2>
+                  本次訓練結果
+                </h2>
+              </div>
+
+              <span class="status-badge">
+                <i></i>
+                分析完成
+              </span>
+
             </div>
 
-            <div class="phone-time">00:34</div>
-            <div class="phone-note">正在分析動作...</div>
+
+            <!-- Dashboard 內容 -->
+            <div class="dashboard-content">
+
+              <!-- 姿勢分數 -->
+              <section class="score-summary">
+
+                <div class="score-ring">
+                  <span>92</span>
+                  <small>分</small>
+                </div>
+
+                <div class="score-text">
+
+                  <p>
+                    姿勢總分
+                  </p>
+
+                  <strong>
+                    整體動作表現良好
+                  </strong>
+
+                  <span>
+                    深蹲深度穩定，背部可再挺直一些。
+                  </span>
+
+                </div>
+
+              </section>
+
+
+              <!-- 角度及次數資訊 -->
+              <div class="metric-grid">
+
+                <div class="metric-item">
+                  <span>深蹲次數</span>
+
+                  <strong>
+                    12
+                    <small>次</small>
+                  </strong>
+                </div>
+
+                <div class="metric-item">
+                  <span>膝蓋角度</span>
+
+                  <strong>
+                    87
+                    <small>°</small>
+                  </strong>
+                </div>
+
+                <div class="metric-item">
+                  <span>髖部角度</span>
+
+                  <strong>
+                    73
+                    <small>°</small>
+                  </strong>
+                </div>
+
+                <div class="metric-item">
+                  <span>背部角度</span>
+
+                  <strong>
+                    12
+                    <small>°</small>
+                  </strong>
+                </div>
+
+              </div>
+
+
+              <!-- 動作品質 -->
+              <div class="analysis-detail">
+
+                <div class="analysis-title">
+
+                  <span>
+                    動作品質
+                  </span>
+
+                  <strong>
+                    92%
+                  </strong>
+
+                </div>
+
+                <div class="progress-track">
+                  <div class="progress-value"></div>
+                </div>
+
+                <div class="analysis-scale">
+                  <span>需改善</span>
+                  <span>穩定</span>
+                  <span>優良</span>
+                </div>
+
+              </div>
+
+            </div>
+
           </div>
 
-          <div class="phone phone-analyze">
-            <div class="phone-title">動作分析</div>
 
-            <div class="analysis-row">
-            <span>膝蓋角度</span>
-            <strong>87°</strong>
+        
+          <!-- 右上角小卡片 -->
+          <div class="floating-stat floating-stat-right">
+
+            <span>
+              本週訓練
+            </span>
+
+            <strong>
+              12 次
+            </strong>
+
+            <small>
+              較上週增加 3 次
+            </small>
+
           </div>
 
-          <div class="analysis-row">
-            <span>髖部角度</span>
-            <strong>73°</strong>
-          </div>
+        </div>
 
-          <div class="analysis-row">
-            <span>背部角度</span>
-            <strong>12°</strong>
-          </div>
+      </section>
 
-          <div class="progress">
-            <div></div>
-          </div>
 
-          <p class="suggestion">
-            深蹲深度良好，背部可再挺直一些。
+      <!-- =========================
+           往下滑浮出的三個功能
+      ========================== -->
+      <section class="feature-section">
+
+      <article class="feature-card reveal">
+
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14l11-7z"></path>
+          </svg>
+        </div>
+
+        <div class="feature-content">
+          <h3>上傳影片</h3>
+
+          <p>
+            支援 MP4 格式，<br>
+            快速上傳影片。
           </p>
         </div>
 
-        <div class="training-card">
-          <span>本週訓練</span>
-          <strong>12 次</strong>
+      </article>
+
+
+      <article class="feature-card reveal">
+
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+             <circle cx="12" cy="4" r="2"></circle>
+             <path d="M12 6v6"></path>
+            <path d="M8 9l4 3 4-3"></path>
+            <path d="M9 20l3-8 3 8"></path>
+          </svg>
+       </div>
+
+        <div class="feature-content">
+          <h3>姿勢分析</h3>
+
+          <p>
+            擷取人體關鍵點，<br>
+            分析動作與關節角度。
+          </p>
         </div>
 
-        <div class="ball ball-one"></div>
-        <div class="ball ball-two"></div>
-        <div class="ball ball-three"></div>
+      </article>
 
-      </div>
-    </section>
 
-    <!-- 功能特色 -->
-    <section class="feature-section">
-      <div class="feature-card reveal">
-        <h3>YOLO Pose 人體偵測</h3>
-        <p>偵測人體關鍵點，取得動作姿勢中的身體位置資訊。</p>
-      </div>
+      <article class="feature-card reveal">
 
-      <div class="feature-card reveal">
-        <h3>姿勢分析</h3>
-        <p>利用影像辨識模型分析運動姿勢，判斷動作是否正確。</p>
-      </div>
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 19V12"></path>
+            <path d="M12 19V7"></path>
+            <path d="M19 19V4"></path>
+          </svg>
+        </div>
 
-      <div class="feature-card reveal">
-        <h3>AI 智慧評分</h3>
-        <p>自動產生姿勢分數與改善建議，協助使用者提升訓練品質。</p>
-      </div>
-    </section>
+        <div class="feature-content">
+          <h3>結果回饋</h3>
 
-    <!-- Logo -->
-    <img class="bottom-right-icon"
-         src="K&N_without_background.png"
-         alt="K_AND_N_ICON">
-           
-      <!--img class="bottom-right-icon" src="K&N_without_background.png" alt="K_AND_N_ICON">-->
-    </div>
+          <p>
+            顯示評分與次數統計，<br>
+            並提供姿勢改善建議。
+          </p>
+        </div>
 
-    <script src="index.js"></script>
-  </body>
+        </article>
+
+      </section>
+    </main>
+
+
+  
+
+  </div>
+
+
+  <!-- 首頁動畫 -->
+  <script src="index.js"></script>
+
+</body>
 </html>

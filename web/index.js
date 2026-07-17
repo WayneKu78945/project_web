@@ -1,4 +1,4 @@
-const entryBar = document.querySelector(".entry_bar");
+/*const entryBar = document.querySelector(".entry_bar");
 
 function updateEntryBar() {
   if (!entryBar) {
@@ -13,7 +13,7 @@ function updateEntryBar() {
 }
 
 window.addEventListener("scroll", updateEntryBar);
-updateEntryBar();
+updateEntryBar();*/
 
 const videoUpload = document.getElementById("upload_video");
 const maxSize = 150 * 1024 * 1024;

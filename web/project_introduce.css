@@ -1,233 +1,406 @@
-/*==============================
-    Hero
-==============================*/
+/* ==============================
+   專題介紹頁配色
+============================== */
 
-.project-hero{
+:root {
+  --page-bg: #f8f5f1;
+  --paper: #ffffff;
 
-    width:90%;
-    max-width:1200px;
+  --text-main: #17211f;
+  --text-second: #6f6a65;
 
-    margin:160px auto 120px;
+  --border-color: #e7dfd7;
 
-    text-align:center;
+  --taupe: #a99888;
+  --taupe-dark: #8f7e71;
+  --taupe-light: #d7c8ba;
 
+  --dark-card: #3a3a3a;
 }
 
-.small-title{
 
-    color:#6B4CFF;
+/* ==============================
+   頁面背景
+============================== */
 
-    font-size:20px;
+body {
+  margin: 0;
 
-    font-weight:700;
+  color: var(--text-main);
+  background: var(--page-bg);
 
-    letter-spacing:2px;
-
+  font-family:
+    "PingFang TC",
+    "Microsoft JhengHei UI",
+    "Microsoft JhengHei",
+    sans-serif;
 }
 
-.project-hero h1{
 
-    font-size:64px;
+/* ==============================
+   Hero
+============================== */
 
-    margin-top:20px;
+.project-hero {
+  width:100%;
+  min-height:700px;
 
-    color:#111827;
+  background:linear-gradient(
+    90deg,
+    #f2ece6 0%,
+    #ebe2d8 55%,
+     #ddd1c5 100%
+  );
 
+  display:flex;
+  align-items:center;
 }
 
-.project-hero p{
+.small-title {
+  color: var(--taupe-dark);
 
-    width:70%;
+  font-size: 18px;
+  font-weight: 700;
 
-    margin:auto;
-
-    margin-top:30px;
-
-    line-height:2;
-
-    font-size:22px;
-
-    color:#4B5563;
-
+  letter-spacing: 2px;
 }
 
-/*==============================
-    Section
-==============================*/
+.project-hero h1 {
+  margin: 20px 0 0;
+
+  color: var(--text-main);
+
+  font-size: 60px;
+  font-weight: 700;
+}
+
+.project-hero p {
+  width: 70%;
+
+  margin: 30px auto 0;
+
+  color: var(--text-second);
+
+  font-size: 21px;
+  line-height: 2;
+}
+
+
+/* ==============================
+   Section
+============================== */
 
 .project-section{
 
     width:90%;
-
     max-width:1200px;
 
-    margin:auto;
+    margin:0 auto;
 
-    margin-bottom:120px;
+    padding:120px 0;
+
+    border-bottom:1px solid #ebe4dc;
+
+    box-sizing:border-box;
+
+}
+
+.section-number{
+
+    display:block;
+
+    margin-bottom:18px;
+
+    color:#B1977F;
+
+    font-size:34px;
+
+    font-weight:700;
 
 }
 
 .project-section h2{
 
-    text-align:center;
+    margin:0;
 
-    font-size:42px;
+    color:#17211F;
 
-    margin-bottom:60px;
+    font-size:46px;
 
-}
-
-
-/*==============================
-    Background
-==============================*/
-
-.intro-box{
-
-    display:flex;
-
-    justify-content:space-between;
-
-    align-items:center;
-
-    gap:80px;
+    font-weight:700;
 
 }
 
 
-.intro-image{
+/* ==============================
+   專題背景
+============================== */
 
+.intro-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 80px;
+}
+
+.intro-image {
   width: 45%;
   height: 420px;
-  border-radius: 30px;
-  overflow: hidden;
-  box-shadow: 0 20px 45px rgba(0,0,0,.15);
 
+  overflow: hidden;
+
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+
+  background: var(--paper);
+
+  box-shadow:
+    0 20px 45px
+    rgba(89, 75, 63, 0.10);
 }
 
 .intro-image img {
   width: 100%;
   height: 100%;
+
   object-fit: cover;
 }
 
-
-.intro-text{
-
-    width:55%;
-
+.intro-text {
+  width: 55%;
 }
 
-.intro-text h3{
+.intro-text h3 {
+  margin: 0 0 30px;
 
-    font-size:36px;
+  color: var(--text-main);
 
-    margin-bottom:30px;
-
+  font-size: 34px;
+  font-weight: 700;
 }
 
-.intro-text p{
+.intro-text p {
+  margin: 0 0 18px;
 
-    font-size:20px;
+  color: var(--text-second);
 
-    line-height:2;
-
-    color:#4B5563;
-
+  font-size: 19px;
+  line-height: 2;
 }
 
 
-/*==============================
-    Flow
-==============================*/
+/* ==============================
+   系統流程
+============================== */
 
-.flow-box{
+.flow-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-    gap:25px;
-
+  gap: 25px;
 }
 
-.flow-card{
+.flow-card {
+  width: 180px;
+  height: 200px;
 
-    width:180px;
+  padding: 24px;
 
-    height:200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 
-    border-radius:25px;
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
 
-    background:white;
+  background: rgba(255, 255, 255, 0.92);
 
-    box-shadow:0 15px 35px rgba(0,0,0,.08);
-
-    display:flex;
-
-    flex-direction:column;
-
-    justify-content:center;
-
-    align-items:center;
-
+  box-shadow:
+    0 15px 35px
+    rgba(89, 75, 63, 0.08);
 }
 
-.flow-icon{
+.flow-card h3 {
+  margin: 0 0 10px;
 
-    font-size:48px;
+  color: var(--text-main);
 
-    margin-bottom:20px;
-
+  font-size: 19px;
 }
 
-.arrow{
+.flow-card p {
+  margin: 0;
 
-    font-size:40px;
+  color: var(--text-second);
 
-    color:#6B4CFF;
+  text-align: center;
 
+  font-size: 14px;
+  line-height: 1.6;
 }
 
-/*==============================
-    Tech
-==============================*/
+.flow-icon {
+  margin-bottom: 20px;
 
-.tech-grid{
+  font-size: 44px;
+}
 
-    display:grid;
+.arrow {
+  color: var(--taupe);
 
-    grid-template-columns:repeat(3,1fr);
-
-    gap:30px;
-
+  font-size: 38px;
 }
 
 
-.tech-card{
+/* ==============================
+   核心技術
+============================== */
 
-    padding:40px;
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
 
-    background:white;
-
-    border-radius:25px;
-
-    box-shadow:0 15px 35px rgba(0,0,0,.08);
-
+  gap: 30px;
 }
 
-.tech-card h3{
+.tech-card {
+  padding: 36px;
 
-    margin-bottom:20px;
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
 
+  background: rgba(255, 255, 255, 0.92);
+
+  box-shadow:
+    0 15px 35px
+    rgba(89, 75, 63, 0.08);
 }
 
-.tech-card p{
+.tech-card h3 {
+  margin: 0 0 18px;
 
-    line-height:2;
+  color: var(--text-main);
 
-    color:#4B5563;
+  font-size: 22px;
+}
 
+.tech-card p {
+  margin: 0;
+
+  color: var(--text-second);
+
+  line-height: 2;
+}
+
+
+/* ==============================
+   Hover
+============================== */
+
+.flow-card,
+.tech-card {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.flow-card:hover,
+.tech-card:hover {
+  transform: translateY(-5px);
+
+  border-color: #d7ccc2;
+
+  box-shadow:
+    0 22px 42px
+    rgba(89, 75, 63, 0.13);
+}
+
+
+/* =========================
+   Project Hero
+========================= */
+
+.project-hero {
+  position: relative;
+
+  width: 100%;
+  min-height: 620px;
+
+  display: flex;
+  align-items: center;
+
+  background-color: #F1EBE4;
+  background-image: url("project-hero.png");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+
+  box-sizing: border-box;
+}
+
+.project-hero-content {
+  width: 90%;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 90px 0;
+
+  box-sizing: border-box;
+}
+
+.project-hero-content h1 {
+  width: 43%;
+  margin: 0;
+
+  color: #241E19;
+  font-size: 64px;
+  line-height: 1.15;
+  letter-spacing: 2px;
+}
+
+.project-hero-content h2 {
+  width: 43%;
+  margin: 22px 0 0;
+
+  color: #8F7966;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.project-hero-content p {
+  width: 40%;
+  max-width: 520px;
+  margin: 26px 0 0;
+
+  color: #625C57;
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+.project-hero-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+
+  margin-top: 32px;
+  padding: 14px 25px;
+
+  border-radius: 9px;
+  background: #A98B70;
+  color: #FFFFFF;
+
+  font-size: 16px;
+  text-decoration: none;
+
+  box-shadow: 0 10px 25px rgba(89, 75, 63, 0.16);
+  transition: 0.25s;
+}
+
+.project-hero-button:hover {
+  background: #8F7560;
+  transform: translateY(-3px);
+  box-shadow: 0 15px 30px rgba(89, 75, 63, 0.22);
 }
