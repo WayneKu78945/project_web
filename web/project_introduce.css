@@ -1,406 +1,746 @@
-/* ==============================
-   專題介紹頁配色
-============================== */
-
-:root {
-  --page-bg: #f8f5f1;
-  --paper: #ffffff;
-
-  --text-main: #17211f;
-  --text-second: #6f6a65;
-
-  --border-color: #e7dfd7;
-
-  --taupe: #a99888;
-  --taupe-dark: #8f7e71;
-  --taupe-light: #d7c8ba;
-
-  --dark-card: #3a3a3a;
-}
+/* ===================================
+   專題介紹頁面
+   沿用首頁的字體、色調與版面規格
+=================================== */
 
 
-/* ==============================
-   頁面背景
-============================== */
-
-body {
-  margin: 0;
-
-  color: var(--text-main);
-  background: var(--page-bg);
-
-  font-family:
-    "PingFang TC",
-    "Microsoft JhengHei UI",
-    "Microsoft JhengHei",
-    sans-serif;
-}
-
-
-/* ==============================
-   Hero
-============================== */
+/* ===================================
+   Hero 專題標題區
+=================================== */
 
 .project-hero {
-  width:100%;
-  min-height:700px;
+  width: 100%;
+  min-height: 600px;
 
-  background:linear-gradient(
-    90deg,
-    #f2ece6 0%,
-    #ebe2d8 55%,
-     #ddd1c5 100%
-  );
+  display: flex;
+  align-items: center;
 
-  display:flex;
-  align-items:center;
+  background: #f1ebe5;
 }
 
-.small-title {
-  color: var(--taupe-dark);
+.project-hero-content {
+  width: min(1450px, 90%);
+  margin: 0 auto;
+  padding: 105px 0 115px;
+}
 
-  font-size: 18px;
+.english-label {
+  margin: 0 0 18px;
+
+  color: #9d8d80;
+
+  font-size: 13px;
   font-weight: 700;
 
-  letter-spacing: 2px;
+  letter-spacing: 0.17em;
 }
 
 .project-hero h1 {
-  margin: 20px 0 0;
+  margin: 0;
 
   color: var(--text-main);
 
-  font-size: 60px;
+  font-size: 56px;
   font-weight: 700;
+  line-height: 1.18;
+
+  letter-spacing: -0.02em;
 }
 
-.project-hero p {
-  width: 70%;
-
-  margin: 30px auto 0;
+.hero-description {
+  max-width: 620px;
+  margin: 30px 0 0;
 
   color: var(--text-second);
 
-  font-size: 21px;
-  line-height: 2;
+  font-size: 19px;
+  line-height: 1.9;
 }
 
 
-/* ==============================
-   Section
-============================== */
+/* ===================================
+   通用內容區塊
+=================================== */
 
-.project-section{
-
-    width:90%;
-    max-width:1200px;
-
-    margin:0 auto;
-
-    padding:120px 0;
-
-    border-bottom:1px solid #ebe4dc;
-
-    box-sizing:border-box;
-
+.project-section {
+  width: min(1450px, 90%);
+  margin: 0 auto;
+  padding: 120px 0;
 }
 
-.section-number{
-
-    display:block;
-
-    margin-bottom:18px;
-
-    color:#B1977F;
-
-    font-size:34px;
-
-    font-weight:700;
-
+.section-heading {
+  max-width: 620px;
 }
 
-.project-section h2{
+.section-number-area {
+  margin-bottom: 18px;
 
-    margin:0;
-
-    color:#17211F;
-
-    font-size:46px;
-
-    font-weight:700;
-
-}
-
-
-/* ==============================
-   專題背景
-============================== */
-
-.intro-box {
   display: flex;
+  align-items: flex-end;
+
+  gap: 14px;
+}
+
+.section-number {
+  color: var(--taupe);
+
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.section-english {
+  padding-bottom: 5px;
+
+  color: #9d8d80;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  letter-spacing: 0.15em;
+}
+
+.section-heading h2,
+.technology-text h2,
+.result-heading h2 {
+  margin: 0;
+
+  color: var(--text-main);
+
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.3;
+
+  letter-spacing: -0.015em;
+}
+
+.section-heading > p,
+.technology-text > p,
+.result-heading > p {
+  margin: 26px 0 0;
+
+  color: var(--text-second);
+
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+
+/* ===================================
+   01 為什麼需要 AI 姿勢判定
+=================================== */
+
+.background-section {
+  display: grid;
+  grid-template-columns: 470px 1fr;
+
   align-items: center;
-  justify-content: space-between;
 
   gap: 80px;
 }
 
-.intro-image {
-  width: 45%;
-  height: 420px;
-
-  overflow: hidden;
-
-  border: 1px solid var(--border-color);
-  border-radius: 18px;
-
-  background: var(--paper);
-
-  box-shadow:
-    0 20px 45px
-    rgba(89, 75, 63, 0.10);
-}
-
-.intro-image img {
-  width: 100%;
-  height: 100%;
-
-  object-fit: cover;
-}
-
-.intro-text {
-  width: 55%;
-}
-
-.intro-text h3 {
-  margin: 0 0 30px;
-
-  color: var(--text-main);
-
-  font-size: 34px;
-  font-weight: 700;
-}
-
-.intro-text p {
-  margin: 0 0 18px;
-
-  color: var(--text-second);
-
-  font-size: 19px;
-  line-height: 2;
-}
-
-
-/* ==============================
-   系統流程
-============================== */
-
-.flow-box {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  gap: 25px;
-}
-
-.flow-card {
-  width: 180px;
-  height: 200px;
-
-  padding: 24px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-
-  border: 1px solid var(--border-color);
-  border-radius: 18px;
-
-  background: rgba(255, 255, 255, 0.92);
-
-  box-shadow:
-    0 15px 35px
-    rgba(89, 75, 63, 0.08);
-}
-
-.flow-card h3 {
-  margin: 0 0 10px;
-
-  color: var(--text-main);
-
-  font-size: 19px;
-}
-
-.flow-card p {
-  margin: 0;
-
-  color: var(--text-second);
-
-  text-align: center;
-
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.flow-icon {
-  margin-bottom: 20px;
-
-  font-size: 44px;
-}
-
-.arrow {
-  color: var(--taupe);
-
-  font-size: 38px;
-}
-
-
-/* ==============================
-   核心技術
-============================== */
-
-.tech-grid {
+.problem-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
 
-  gap: 30px;
+  gap: 22px;
 }
 
-.tech-card {
-  padding: 36px;
-
-  border: 1px solid var(--border-color);
-  border-radius: 18px;
+.problem-card {
+  min-height: 220px;
+  padding: 28px 24px;
 
   background: rgba(255, 255, 255, 0.92);
 
+  border: 1px solid #ebe4dd;
+  border-radius: 16px;
+
   box-shadow:
-    0 15px 35px
+    0 14px 32px
     rgba(89, 75, 63, 0.08);
-}
 
-.tech-card h3 {
-  margin: 0 0 18px;
-
-  color: var(--text-main);
-
-  font-size: 22px;
-}
-
-.tech-card p {
-  margin: 0;
-
-  color: var(--text-second);
-
-  line-height: 2;
-}
-
-
-/* ==============================
-   Hover
-============================== */
-
-.flow-card,
-.tech-card {
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease,
     border-color 0.25s ease;
 }
 
-.flow-card:hover,
-.tech-card:hover {
+.problem-card:hover {
   transform: translateY(-5px);
 
-  border-color: #d7ccc2;
+  border-color: #d9cec4;
 
   box-shadow:
-    0 22px 42px
+    0 20px 40px
     rgba(89, 75, 63, 0.13);
 }
 
+.card-icon {
+  width: 56px;
+  height: 56px;
 
-/* =========================
-   Project Hero
-========================= */
-
-.project-hero {
-  position: relative;
-
-  width: 100%;
-  min-height: 620px;
+  margin-bottom: 24px;
 
   display: flex;
   align-items: center;
+  justify-content: center;
 
-  background-color: #F1EBE4;
-  background-image: url("project-hero.png");
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: cover;
+  border-radius: 50%;
 
-  box-sizing: border-box;
+  background: #f1ebe5;
+  color: #9c8877;
+
+  font-size: 25px;
 }
 
-.project-hero-content {
-  width: 90%;
-  max-width: 1300px;
-  margin: 0 auto;
-  padding: 90px 0;
+.problem-card h3 {
+  margin: 0 0 12px;
 
-  box-sizing: border-box;
+  color: #2d2a27;
+
+  font-size: 19px;
+  font-weight: 700;
 }
 
-.project-hero-content h1 {
-  width: 43%;
+.problem-card p {
   margin: 0;
 
-  color: #241E19;
-  font-size: 64px;
-  line-height: 1.15;
-  letter-spacing: 2px;
+  color: #756d67;
+
+  font-size: 14px;
+  line-height: 1.75;
 }
 
-.project-hero-content h2 {
-  width: 43%;
-  margin: 22px 0 0;
 
-  color: #8F7966;
-  font-size: 30px;
-  font-weight: 600;
-}
+/* ===================================
+   02 系統流程
+=================================== */
 
-.project-hero-content p {
-  width: 40%;
-  max-width: 520px;
-  margin: 26px 0 0;
+.process-section {
+  border-top: 1px solid var(--border-color);
 
-  color: #625C57;
-  font-size: 17px;
-  line-height: 1.9;
-}
+  display: grid;
+  grid-template-columns: 350px 1fr;
 
-.project-hero-button {
-  display: inline-flex;
   align-items: center;
-  gap: 14px;
 
-  margin-top: 32px;
-  padding: 14px 25px;
+  gap: 70px;
+}
 
-  border-radius: 9px;
-  background: #A98B70;
-  color: #FFFFFF;
+.process-flow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.process-card {
+  position: relative;
+
+  width: 195px;
+  min-height: 235px;
+
+  padding: 32px 22px 26px;
+
+  text-align: center;
+
+  background: rgba(255, 255, 255, 0.92);
+
+  border: 1px solid #ebe4dd;
+  border-radius: 16px;
+
+  box-shadow:
+    0 14px 32px
+    rgba(89, 75, 63, 0.08);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.process-card:hover {
+  transform: translateY(-5px);
+
+  border-color: #d9cec4;
+
+  box-shadow:
+    0 20px 40px
+    rgba(89, 75, 63, 0.13);
+}
+
+.process-step {
+  position: absolute;
+  top: 17px;
+  left: 18px;
+
+  color: #a99888;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.process-icon {
+  width: 64px;
+  height: 64px;
+
+  margin: 13px auto 22px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #f1ebe5;
+  color: #9c8877;
+
+  font-size: 29px;
+}
+
+.process-card h3 {
+  margin: 0 0 10px;
+
+  color: #2d2a27;
+
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.process-card p {
+  margin: 0;
+
+  color: #756d67;
+
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.process-arrow {
+  margin: 0 11px;
+
+  color: var(--taupe-light);
+
+  font-size: 27px;
+}
+
+
+/* ===================================
+   03、04 技術介紹共同設定
+=================================== */
+
+.technology-section {
+  width: 100%;
+  padding: 120px 0;
+
+  background: #f1ebe5;
+}
+
+.technology-section + .technology-section {
+  background: var(--page-bg);
+}
+
+.technology-content {
+  width: min(1450px, 90%);
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  align-items: center;
+
+  gap: 90px;
+}
+
+.technology-image{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.technology-image img{
+
+    width:100%;
+    height:auto;
+
+    object-fit:contain;
+}
+
+.technology-text {
+  max-width: 600px;
+}
+
+.technology-text > p + p {
+  margin-top: 18px;
+}
+
+.feature-list {
+  margin-top: 34px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 15px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  color: #5f5852;
 
   font-size: 16px;
-  text-decoration: none;
-
-  box-shadow: 0 10px 25px rgba(89, 75, 63, 0.16);
-  transition: 0.25s;
+  line-height: 1.6;
 }
 
-.project-hero-button:hover {
-  background: #8F7560;
-  transform: translateY(-3px);
-  box-shadow: 0 15px 30px rgba(89, 75, 63, 0.22);
+.feature-item span {
+  width: 30px;
+  height: 30px;
+
+  flex-shrink: 0;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #e8ded4;
+  color: var(--taupe-dark);
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+
+/* ===================================
+   04 GNN 圖形示意區
+=================================== */
+
+.gnn-visual {
+  position: relative;
+
+  height: 520px;
+  padding: 34px;
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at center,
+      rgba(169, 152, 136, 0.18),
+      transparent 60%
+    ),
+    rgba(255, 255, 255, 0.92);
+
+  border: 1px solid #ebe4dd;
+  border-radius: 16px;
+
+  box-shadow:
+    0 18px 42px
+    rgba(89, 75, 63, 0.1);
+}
+
+.gnn-visual{
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    padding:40px;
+}
+
+.gnn-visual img{
+
+    width:100%;
+    height:auto;
+
+    object-fit:contain;
+}
+
+.gnn-title {
+  color: #9d8d80;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  letter-spacing: 0.15em;
+}
+
+.graph-area {
+  position: relative;
+
+  width: 100%;
+  height: calc(100% - 30px);
+}
+
+.graph-node {
+  position: absolute;
+  z-index: 2;
+
+  width: 38px;
+  height: 38px;
+
+  background: #f6f0ea;
+
+  border: 5px solid var(--taupe);
+  border-radius: 50%;
+
+  box-shadow:
+    0 8px 18px
+    rgba(89, 75, 63, 0.14);
+}
+
+.node-1 {
+  top: 10%;
+  left: 46%;
+}
+
+.node-2 {
+  top: 35%;
+  left: 27%;
+}
+
+.node-3 {
+  top: 35%;
+  right: 27%;
+}
+
+.node-4 {
+  top: 59%;
+  left: 46%;
+}
+
+.node-5 {
+  bottom: 4%;
+  left: 24%;
+}
+
+.node-6 {
+  bottom: 4%;
+  right: 24%;
+}
+
+.graph-line {
+  position: absolute;
+  z-index: 1;
+
+  height: 4px;
+
+  background: var(--taupe-light);
+
+  border-radius: 999px;
+
+  transform-origin: left center;
+}
+
+.line-1 {
+  width: 140px;
+
+  top: 25%;
+  left: 49%;
+
+  transform: rotate(145deg);
+}
+
+.line-2 {
+  width: 140px;
+
+  top: 25%;
+  left: 49%;
+
+  transform: rotate(35deg);
+}
+
+.line-3 {
+  width: 125px;
+
+  top: 42%;
+  left: 31%;
+
+  transform: rotate(25deg);
+}
+
+.line-4 {
+  width: 155px;
+
+  top: 68%;
+  left: 48%;
+
+  transform: rotate(135deg);
+}
+
+.line-5 {
+  width: 155px;
+
+  top: 68%;
+  left: 49%;
+
+  transform: rotate(45deg);
+}
+
+
+/* ===================================
+   05 成果展示
+=================================== */
+
+.result-section {
+  width: min(1450px, 90%);
+
+  margin: 0 auto;
+  padding: 120px 0 140px;
+}
+
+.result-heading {
+  max-width: 690px;
+  margin-bottom: 56px;
+}
+
+.result-dashboard {
+  padding: 26px;
+
+  display: grid;
+  grid-template-columns: 540px 1fr;
+
+  gap: 24px;
+
+  background: #eee7e0;
+
+  border: 1px solid #ded5cd;
+  border-radius: 16px;
+
+  box-shadow:
+    0 18px 42px
+    rgba(89, 75, 63, 0.1);
+}
+
+.result-video {
+  position: relative;
+
+  min-height: 540px;
+
+  overflow: hidden;
+
+  background: #dcd3ca;
+
+  border-radius: 12px;
+}
+
+.result-video img {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+}
+
+.video-label {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+
+  padding: 10px 15px;
+
+  color: #ffffff;
+  background: rgba(45, 42, 39, 0.78);
+
+  border-radius: 5px;
+
+  font-size: 13px;
+}
+
+.result-information {
+  display: flex;
+  flex-direction: column;
+
+  gap: 20px;
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+
+  gap: 16px;
+}
+
+.score-card {
+  min-height: 145px;
+  padding: 23px;
+
+  background: rgba(255, 255, 255, 0.94);
+
+  border: 1px solid #ebe4dd;
+  border-radius: 12px;
+}
+
+.score-card span {
+  display: block;
+
+  margin-bottom: 17px;
+
+  color: #8b837d;
+
+  font-size: 13px;
+}
+
+.score-card strong {
+  color: var(--text-main);
+
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.score-card small {
+  margin-left: 5px;
+
+  color: #8b837d;
+
+  font-size: 13px;
+}
+
+.score-card .good-text {
+  color: var(--taupe-dark);
+
+  font-size: 31px;
+}
+
+.feedback-box {
+  flex: 1;
+
+  padding: 28px;
+
+  background: rgba(255, 255, 255, 0.94);
+
+  border: 1px solid #ebe4dd;
+  border-radius: 12px;
+}
+
+.feedback-box h3 {
+  margin: 0 0 20px;
+
+  color: #2d2a27;
+
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.feedback-box ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.feedback-box li {
+  margin-bottom: 13px;
+
+  color: #756d67;
+
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.feedback-box li:last-child {
+  margin-bottom: 0;
 }

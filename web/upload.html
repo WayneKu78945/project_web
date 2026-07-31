@@ -1,27 +1,38 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-Hant">
+
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload Video</title>
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+    <title>評分系統｜深蹲姿勢辨識系統</title>
+
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="upload.css">
   </head>
 
+
   <body class="upload-page">
 
+    <!-- 導覽列 -->
     <nav class="entry_bar">
 
       <div class="bar_content">
 
         <a class="site-name" href="index.html">
+
           <img
-              src="K&N_without_background.png"
-              class="site-logo"
-              alt="K&N Logo">
+            src="K&N_without_background.png"
+            class="site-logo"
+            alt="K&N Logo">
 
           <span>深蹲姿勢辨識系統</span>
+
         </a>
+
 
         <div class="nav_links">
 
@@ -51,133 +62,543 @@
 
     </nav>
 
-    <div class="content">
-      <div class="upload-background" id="upload_panel">
-        <input id="upload_video" type="file" accept=".mp4">
 
-        <label class="all-middle-upload-image" id="upload_prompt" for="upload_video">
-          <img src="upload_icon.png" alt="upload icon">
-          <span class="all-middle-upload-text">上傳 mp4 影片</span>
-        </label>
+    <main class="upload-main">
 
-        <div class="model-selector" id="model_selector">
-          <span>Pose model</span>
-          <label>
-            <input type="radio" name="pose_model_size" value="small">
-            <strong>small</strong>
-          </label>
-          <label>
-            <input type="radio" name="pose_model_size" value="middle">
-            <strong>middle</strong>
-          </label>
-          <label>
-            <input type="radio" name="pose_model_size" value="large" checked>
-            <strong>large</strong>
-          </label>
-        </div>
+      <!-- 頁面標題 -->
+      <section class="upload-heading">
 
-        <div class="upload-loading" id="upload_loading" aria-live="polite">
-          <div class="upload-spinner"></div>
-          <div class="upload-loading-title">正在分析影片</div>
-          <div class="upload-loading-subtitle" id="upload_loading_filename"></div>
-        </div>
+        <p class="upload-label">
+          AI POSTURE ANALYSIS
+        </p>
 
-        <div class="upload-result" id="upload_result" aria-live="polite">
-          <div class="result-header">
-            <div>
-              <div class="result-title">分析結果</div>
-              <div class="result-filename" id="result_filename"></div>
-            </div>
-            <button class="result-upload-again" id="upload_again" type="button">重新上傳</button>
-          </div>
+        <h1>
+          上傳影片 開始分析
+        </h1>
 
-          <div class="result-score-row">
-            <div class="result-score">
-              <span id="result_score">--</span>
-              <small>score</small>
-            </div>
-            <div class="result-label" id="result_label">--</div>
-          </div>
+        <p class="upload-description">
+          選擇深蹲影片與姿勢辨識模型，
+          系統將自動分析動作品質並產生評分結果。
+        </p>
 
-          <div class="result-grid">
-            <div>
-              <span>檔案大小</span>
-              <strong id="result_size">--</strong>
-            </div>
-            <div>
-              <span>影片長度</span>
-              <strong id="result_duration">--</strong>
-            </div>
-            <div>
-              <span>信心值</span>
-              <strong id="result_confidence">--</strong>
-            </div>
-            <div>
-              <span>處理幀數</span>
-              <strong id="result_frames">--</strong>
-            </div>
-            <div>
-              <span>模型</span>
-              <strong id="result_model">--</strong>
-            </div>
-          </div>
-
-          <div class="probability-list">
-            <div>
-              <span>low</span>
-              <strong id="prob_low">--</strong>
-            </div>
-            <div>
-              <span>mid</span>
-              <strong id="prob_mid">--</strong>
-            </div>
-            <div>
-              <span>high</span>
-              <strong id="prob_high">--</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <section class="inference-note" aria-label="AI inference time reference">
-        <p>AI推論時間會隨著影片長度、內容複雜程度跟檔案大小而改變</p>
-        <div class="inference-table-wrap">
-          <table class="inference-time-table">
-            <thead>
-              <tr>
-                <th>模型</th>
-                <th>30 秒影片</th>
-                <th>60 秒影片</th>
-                <th>90 秒影片</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th>small</th>
-                <td>30 秒</td>
-                <td>60 秒</td>
-                <td>90 秒</td>
-              </tr>
-              <tr>
-                <th>middle</th>
-                <td>40 秒</td>
-                <td>70 秒</td>
-                <td>110 秒</td>
-              </tr>
-              <tr>
-                <th>large</th>
-                <td>60 秒</td>
-                <td>110 秒</td>
-                <td class="approx-cell">160 秒<span>(約)</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
       </section>
 
-  
-    </div>
+
+      <!-- 上傳與模型設定 -->
+      <section
+        class="upload-background"
+        id="upload_panel">
+
+        <input
+          id="upload_video"
+          type="file"
+          accept=".mp4,video/mp4">
+
+
+        <!-- 上傳區 -->
+        <label
+          class="all-middle-upload-image"
+          id="upload_prompt"
+          for="upload_video">
+
+          <div class="upload-icon-circle">
+
+            <img
+              src="upload_icon.png"
+              alt="上傳影片">
+
+          </div>
+
+          <div class="upload-prompt-content">
+
+            <h2>
+              上傳 mp4 影片
+            </h2>
+
+            <p>
+              點擊此處選擇要分析的深蹲影片
+            </p>
+
+          </div>
+
+          <span class="all-middle-upload-text">
+            選擇檔案
+          </span>
+
+        </label>
+
+
+        <!-- 支援資訊 -->
+        <div class="upload-support">
+
+          <div class="support-item">
+            <span class="support-title">支援格式</span>
+            <strong>MP4</strong>
+          </div>
+
+          <div class="support-divider"></div>
+
+          <div class="support-item">
+            <span class="support-title">建議影片</span>
+            <strong>30～90 秒</strong>
+          </div>
+
+          
+
+        </div>
+
+
+        <!-- 模型選擇 -->
+        <div
+          class="model-selector"
+          id="model_selector">
+
+          <div class="model-selector-title">
+
+            <span>Pose model</span>
+
+            <small>
+              選擇姿勢辨識模型
+            </small>
+
+          </div>
+
+
+          <div class="model-options">
+
+            <label class="model-option">
+
+              <input
+                type="radio"
+                name="pose_model_size"
+                value="small">
+
+              <span class="model-name">
+                small
+              </span>
+
+              <small>
+                速度最快
+              </small>
+
+            </label>
+
+
+            <label class="model-option">
+
+              <input
+                type="radio"
+                name="pose_model_size"
+                value="middle">
+
+              <span class="model-name">
+                middle
+              </span>
+
+              <small>
+                平衡模式
+              </small>
+
+            </label>
+
+
+            <label class="model-option">
+
+              <input
+                type="radio"
+                name="pose_model_size"
+                value="large"
+                checked>
+
+              <span class="model-name">
+                large
+              </span>
+
+              <small>
+                精準度較高
+              </small>
+
+            </label>
+
+          </div>
+
+        </div>
+
+
+        <!-- 分析載入中 -->
+        <div
+          class="upload-loading"
+          id="upload_loading"
+          aria-live="polite">
+
+          <div class="upload-spinner"></div>
+
+          <div class="upload-loading-title">
+            正在分析影片
+          </div>
+
+          <p>
+            系統正在進行人體關鍵點偵測與姿勢分析，
+            請稍候。
+          </p>
+
+          <div
+            class="upload-loading-subtitle"
+            id="upload_loading_filename">
+          </div>
+
+        </div>
+
+
+        <!-- 分析結果 -->
+        <div
+          class="upload-result"
+          id="upload_result"
+          aria-live="polite">
+
+          <div class="result-header">
+
+            <div>
+
+              <p class="result-kicker">
+                ANALYSIS RESULT
+              </p>
+
+              <div class="result-title">
+                分析結果
+              </div>
+
+              <div
+                class="result-filename"
+                id="result_filename">
+              </div>
+
+            </div>
+
+
+            <button
+              class="result-upload-again"
+              id="upload_again"
+              type="button">
+
+              重新上傳
+
+            </button>
+
+          </div>
+
+
+          <div class="result-score-row">
+
+            <div>
+
+              <span class="result-score-title">
+                綜合評分
+              </span>
+
+              <div class="result-score">
+
+                <span id="result_score">
+                  --
+                </span>
+
+                <small>
+                  / 100
+                </small>
+
+              </div>
+
+            </div>
+
+
+            <div
+              class="result-label"
+              id="result_label">
+
+              --
+
+            </div>
+
+          </div>
+
+
+          <div class="result-grid">
+
+            <div>
+
+              <span>檔案大小</span>
+
+              <strong id="result_size">
+                --
+              </strong>
+
+            </div>
+
+
+            <div>
+
+              <span>影片長度</span>
+
+              <strong id="result_duration">
+                --
+              </strong>
+
+            </div>
+
+
+            <div>
+
+              <span>信心值</span>
+
+              <strong id="result_confidence">
+                --
+              </strong>
+
+            </div>
+
+
+            <div>
+
+              <span>處理幀數</span>
+
+              <strong id="result_frames">
+                --
+              </strong>
+
+            </div>
+
+
+            <div>
+
+              <span>使用模型</span>
+
+              <strong id="result_model">
+                --
+              </strong>
+
+            </div>
+
+          </div>
+
+
+          <div class="probability-section">
+
+            <h3>
+              姿勢分類機率
+            </h3>
+
+
+            <div class="probability-list">
+
+              <div>
+
+                <span>low</span>
+
+                <strong id="prob_low">
+                  --
+                </strong>
+
+              </div>
+
+
+              <div>
+
+                <span>mid</span>
+
+                <strong id="prob_mid">
+                  --
+                </strong>
+
+              </div>
+
+
+              <div>
+
+                <span>high</span>
+
+                <strong id="prob_high">
+                  --
+                </strong>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- 推論時間 -->
+      <section
+        class="inference-note"
+        aria-label="AI inference time reference">
+
+        <div class="inference-heading">
+
+          <div>
+
+            <p class="inference-label">
+              INFERENCE TIME
+            </p>
+
+            <h2>
+              推論時間參考
+            </h2>
+
+          </div>
+
+
+          <p class="inference-description">
+            推論時間會依影片長度、內容複雜程度、
+            檔案大小與所選模型而有所不同。
+          </p>
+
+        </div>
+
+
+        <div class="inference-table-wrap">
+
+          <table class="inference-time-table">
+
+            <thead>
+
+              <tr>
+
+                <th>
+                  模型
+                </th>
+
+                <th>
+                  30 秒影片
+                </th>
+
+                <th>
+                  60 秒影片
+                </th>
+
+                <th>
+                  90 秒影片
+                </th>
+
+              </tr>
+
+            </thead>
+
+
+            <tbody>
+
+              <tr>
+
+                <th>
+
+                  <span class="model-table-icon">
+                    S
+                  </span>
+
+                  <span>
+                    small
+                  </span>
+
+                </th>
+
+                <td>
+                  30 秒
+                </td>
+
+                <td>
+                  60 秒
+                </td>
+
+                <td>
+                  90 秒
+                </td>
+
+              </tr>
+
+
+              <tr>
+
+                <th>
+
+                  <span class="model-table-icon">
+                    M
+                  </span>
+
+                  <span>
+                    middle
+                  </span>
+
+                </th>
+
+                <td>
+                  40 秒
+                </td>
+
+                <td>
+                  70 秒
+                </td>
+
+                <td>
+                  110 秒
+                </td>
+
+              </tr>
+
+
+              <tr class="recommended-row">
+
+                <th>
+
+                  <span class="model-table-icon">
+                    L
+                  </span>
+
+                  <span>
+                    large
+                  </span>
+
+                  <small class="recommended-label">
+                    建議
+                  </small>
+
+                </th>
+
+                <td>
+                  60 秒
+                </td>
+
+                <td>
+                  110 秒
+                </td>
+
+                <td class="approx-cell">
+
+                  160 秒
+
+                  <span>
+                    約
+                  </span>
+
+                </td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+    </main>
+
 
     <script src="index.js"></script>
+
   </body>
+
 </html>
