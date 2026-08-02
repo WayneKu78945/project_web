@@ -873,10 +873,19 @@
   vertical-align: middle;
 }
 
+.approx-cell {
+  position: relative;
+  padding: 12px 12px 28px;
+}
+
 .approx-cell span {
-  margin-left: 6px;
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  margin-left: 0;
 
   color: #8b837d;
 
   font-size: 12px;
+  transform: translateY(-2px);
 }
