@@ -1,0 +1,472 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+  <head>
+    <meta charset="UTF-8">
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+    <title>評分系統｜深蹲姿勢辨識系統</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="real_time_estimate.css">
+  </head>
+
+
+  <body class="real_time_estimate-page">
+
+    <!-- 導覽列 -->
+    <nav class="entry_bar">
+
+      <div class="bar_content">
+
+        <a class="site-name" href="index.html">
+
+          <img
+            src="K&N_without_background.png"
+            class="site-logo"
+            alt="K&N Logo">
+
+          <span>深蹲姿勢辨識系統</span>
+
+        </a>
+
+
+        <div class="nav_links">
+
+          <a href="index.html">
+            首頁
+          </a>
+
+          <a href="project_introduce.html">
+            專題介紹
+          </a>
+
+          <a href="how_to_squat.html">
+            深蹲正確姿勢
+          </a>
+
+          <a href="upload.html">
+            影片評分系統
+          </a>
+
+          <a class="active" href="real_time_estimate.html">
+            線上即時評分系統
+          </a>
+
+          <a href="about_us.html">
+            關於我們
+          </a>
+
+        </div>
+
+      </div>
+
+    </nav>
+
+
+    <main class="real_time_estimate-main">
+
+      <!-- 頁面標題 -->
+      <section class="real_time_estimate-heading">
+
+        <p class="real_time_estimate-label">
+          AI POSTURE ANALYSIS
+        </p>
+
+        <h1>
+          即時深蹲姿勢分析
+        </h1>
+
+        <p class="real_time_estimate-description">
+          授予相機權限並選擇姿勢辨識模型，
+          系統將自動分析動作品質並產生評分結果。
+        </p>
+
+      </section>
+
+
+      <!-- 授取權限與模型設定 -->
+      <section
+        class="real_time_estimate-background"
+        id="real_time_estimate_panel">
+
+
+
+        <!-- 授取權限區 -->
+         <video id="real_time_estimate_video" autoplay playsinline muted></video>
+        <div
+          class="real_time_estimate-live-status"
+          id="real_time_estimate_live_status"
+          aria-live="polite">
+        </div>
+        <div class="real_time_estimate-live-controls">
+          <button
+            class="real_time_estimate-stop-button"
+            id="real_time_estimate_stop"
+            type="button">
+            停止上傳
+          </button>
+        </div>
+        <label
+          class="all-middle-real_time_estimate-image"
+          id="real_time_estimate_prompt"
+          role="button"
+          tabindex="0">
+
+          <div class="real_time_estimate-icon-circle">
+
+            <img
+              src="camera_icon.png"
+              alt="授予權限">
+
+          </div>
+
+          <div class="real_time_estimate-prompt-content">
+
+            <h2>
+              授予權限
+            </h2>
+
+            <p>
+              點擊此處授予網頁使用相機的權限
+            </p>
+
+          </div>
+
+          <span class="all-middle-real_time_estimate-text">
+            授予權限
+          </span>
+
+        </label>
+
+        <div id="camera_chooser_divider" class="horizontal-divider"></div>
+
+        <div class="camera-chooser" id="camera_chooser">
+
+          <div class="camera-chooser-title">
+
+            <span>Camera</span>
+
+            <small>
+              選擇相機
+            </small>
+
+          </div>
+
+          <div
+            class="camera-options"
+            id="camera_options">
+
+            <label class="camera-option">
+
+              <input
+                type="radio"
+                name="camera_device"
+                value=""
+                checked>
+
+              <span class="camera-name">
+                Default camera
+              </span>
+
+              <small>
+                Browser selected camera
+              </small>
+
+            </label>
+
+          </div>
+
+        </div>
+
+        <div id="model_chooser_divider" class="horizontal-divider"></div>
+
+        <!-- 模型選擇 -->
+        <div
+          class="model-selector"
+          id="model_selector">
+
+          <div class="model-selector-title">
+
+            <span>Pose model</span>
+
+            <small>
+              選擇姿勢辨識模型
+            </small>
+
+          </div>
+
+
+          <div class="model-options">
+
+            <label class="model-option">
+
+              <input
+                type="radio"
+                name="pose_model_size"
+                value="small">
+
+              <span class="model-name">
+                small
+              </span>
+
+              <small>
+                速度最快
+              </small>
+
+            </label>
+
+
+            <label class="model-option">
+
+              <input
+                type="radio"
+                name="pose_model_size"
+                value="middle">
+
+              <span class="model-name">
+                middle
+              </span>
+
+              <small>
+                平衡模式
+              </small>
+
+            </label>
+
+
+            <label class="model-option">
+
+              <input
+                type="radio"
+                name="pose_model_size"
+                value="large"
+                checked>
+
+              <span class="model-name">
+                large
+              </span>
+
+              <small>
+                精準度較高
+              </small>
+
+            </label>
+
+          </div>
+
+        </div>
+
+        <div
+          class="real_time_estimate-loading"
+          id="real_time_estimate_loading"
+          aria-live="polite">
+
+          <div class="real_time_estimate-spinner"></div>
+
+          <div class="real_time_estimate-loading-title">
+            正在分析 3.4 秒片段
+          </div>
+
+          <p>
+            系統會錄下目前鏡頭畫面，送到後端模型推論，再自動開始下一段分析。
+          </p>
+
+          <div
+            class="real_time_estimate-loading-subtitle"
+            id="real_time_estimate_loading_filename">
+          </div>
+
+        </div>
+
+        <div
+          class="real_time_estimate-result"
+          id="real_time_estimate_result"
+          aria-live="polite">
+
+          <div class="result-header">
+
+            <div>
+
+              <p class="result-kicker">
+                LIVE ANALYSIS RESULT
+              </p>
+
+              <div class="result-title">
+                即時分析結果
+              </div>
+
+              <div
+                class="result-filename"
+                id="result_filename">
+              </div>
+
+            </div>
+
+            <button
+              class="result-real_time_estimate-again"
+              id="real_time_estimate_toggle"
+              type="button">
+
+              停止即時估測
+
+            </button>
+
+          </div>
+
+
+          <div class="result-score-row">
+
+            <div>
+
+              <span class="result-score-title">
+                動作品質分數
+              </span>
+
+              <div class="result-score">
+
+                <span id="result_score">
+                  --
+                </span>
+
+                <small>
+                  / 100
+                </small>
+
+              </div>
+
+            </div>
+
+
+            <div
+              class="result-label"
+              id="result_label">
+
+              --
+
+            </div>
+
+          </div>
+
+
+          <div class="result-grid">
+
+            <div>
+
+              <span>片段大小</span>
+
+              <strong id="result_size">
+                --
+              </strong>
+
+            </div>
+
+
+            <div>
+
+              <span>片段長度</span>
+
+              <strong id="result_duration">
+                --
+              </strong>
+
+            </div>
+
+
+            <div>
+
+              <span>信心度</span>
+
+              <strong id="result_confidence">
+                --
+              </strong>
+
+            </div>
+
+
+            <div>
+
+              <span>影格數</span>
+
+              <strong id="result_frames">
+                --
+              </strong>
+
+            </div>
+
+
+            <div>
+
+              <span>使用模型</span>
+
+              <strong id="result_model">
+                --
+              </strong>
+
+            </div>
+
+          </div>
+
+
+          <div class="probability-section">
+
+            <h3>
+              類別機率
+            </h3>
+
+
+            <div class="probability-list">
+
+              <div>
+
+                <span>low</span>
+
+                <strong id="prob_low">
+                  --
+                </strong>
+
+              </div>
+
+
+              <div>
+
+                <span>mid</span>
+
+                <strong id="prob_mid">
+                  --
+                </strong>
+
+              </div>
+
+
+              <div>
+
+                <span>high</span>
+
+                <strong id="prob_high">
+                  --
+                </strong>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+      </section>
+    </main>
+
+
+    <script src="./real_time_estimate.js" defer></script>
+
+  </body>
+
+</html>

@@ -1,4 +1,6 @@
 from pathlib import Path
+import shutil
+import subprocess
 from uuid import uuid4
 
 from flask import Flask, jsonify, request, send_from_directory
@@ -8,11 +10,102 @@ from werkzeug.utils import secure_filename
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 UPLOAD_FOLDER = BASE_DIR / "uploads"
+VIDEO_EXTENSIONS = {".mp4", ".webm", ".mov", ".m4v"}
 
 app = Flask(__name__, static_folder=BASE_DIR / "web", static_url_path="/")
 CORS(app)
 
 UPLOAD_FOLDER.mkdir(exist_ok=True)
+
+
+def _save_request_video(allowed_extensions=None):
+    if "video" not in request.files:
+        return None, (jsonify({"message": "No video file received."}), 400)
+
+    video = request.files["video"]
+    if video.filename == "":
+        return None, (jsonify({"message": "No selected file."}), 400)
+
+    original_name = secure_filename(video.filename)
+    extension = Path(original_name).suffix.lower()
+    allowed_extensions = allowed_extensions or VIDEO_EXTENSIONS
+
+    if extension not in allowed_extensions:
+        allowed = ", ".join(sorted(allowed_extensions))
+        return None, (jsonify({"message": f"Only {allowed} files are accepted."}), 400)
+
+    save_name = f"{Path(original_name).stem}_{uuid4().hex}{extension}"
+    save_path = UPLOAD_FOLDER / save_name
+    video.save(save_path)
+
+    return (save_path, save_name), None
+
+
+def _predict_saved_video(save_path, save_name, success_message, failure_message):
+    model_size = request.form.get("model_size", "large")
+
+    try:
+        from motion_inference import predict_video_score
+
+        prediction_path = _convert_to_mp4_if_needed(save_path)
+        prediction = predict_video_score(prediction_path, model_size=model_size)
+    except Exception as exc:
+        return jsonify(
+            {
+                "message": failure_message,
+                "filename": save_name,
+                "error": str(exc),
+            }
+        ), 500
+
+    return jsonify(
+        {
+            "message": success_message,
+            "filename": save_name,
+            **prediction,
+        }
+    )
+
+
+def _convert_to_mp4_if_needed(video_path):
+    if video_path.suffix.lower() == ".mp4":
+        return video_path
+
+    ffmpeg_path = shutil.which("ffmpeg")
+    if ffmpeg_path is None:
+        fallback = Path(r"C:\ffmpeg\ffmpeg.exe")
+        if fallback.exists():
+            ffmpeg_path = str(fallback)
+
+    if ffmpeg_path is None:
+        raise RuntimeError("ffmpeg was not found, so the recorded video cannot be converted to mp4.")
+
+    converted_path = video_path.with_suffix(".mp4")
+    command = [
+        ffmpeg_path,
+        "-y",
+        "-i",
+        str(video_path),
+        "-an",
+        "-vf",
+        "fps=30",
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        str(converted_path),
+    ]
+    result = subprocess.run(
+        command,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    if result.returncode != 0:
+        raise RuntimeError("ffmpeg failed to convert recorded video: " + result.stderr[-1000:])
+
+    return converted_path
 
 
 @app.route("/", methods=["GET"])
@@ -22,41 +115,31 @@ def index():
 
 @app.route("/upload", methods=["POST"])
 def upload_video():
-    if "video" not in request.files:
-        return jsonify({"message": "No video file received."}), 400
+    saved_video, error_response = _save_request_video({".mp4"})
+    if error_response:
+        return error_response
 
-    video = request.files["video"]
-    if video.filename == "":
-        return jsonify({"message": "No selected file."}), 400
+    save_path, save_name = saved_video
+    return _predict_saved_video(
+        save_path,
+        save_name,
+        "Upload and inference succeeded.",
+        "Upload succeeded, but model inference failed.",
+    )
 
-    if not video.filename.lower().endswith(".mp4"):
-        return jsonify({"message": "Only mp4 files are accepted."}), 400
 
-    original_name = secure_filename(video.filename)
-    save_name = f"{Path(original_name).stem}_{uuid4().hex}.mp4"
-    save_path = UPLOAD_FOLDER / save_name
-    video.save(save_path)
-    model_size = request.form.get("model_size", "large")
+@app.route("/real-time-estimate", methods=["POST"])
+def real_time_estimate():
+    saved_video, error_response = _save_request_video(VIDEO_EXTENSIONS)
+    if error_response:
+        return error_response
 
-    try:
-        from motion_inference import predict_video_score
-
-        prediction = predict_video_score(save_path, model_size=model_size)
-    except Exception as exc:
-        return jsonify(
-            {
-                "message": "Upload succeeded, but model inference failed.",
-                "filename": save_name,
-                "error": str(exc),
-            }
-        ), 500
-
-    return jsonify(
-        {
-            "message": "Upload and inference succeeded.",
-            "filename": save_name,
-            **prediction,
-        }
+    save_path, save_name = saved_video
+    return _predict_saved_video(
+        save_path,
+        save_name,
+        "Real-time clip inference succeeded.",
+        "Real-time clip was received, but model inference failed.",
     )
 
 

@@ -1,0 +1,968 @@
+/* ===================================
+   real_time_estimate 頁面
+=================================== */
+
+.real_time_estimate-page {
+  background: var(--page-bg);
+}
+
+
+/* ===================================
+   頁面主要區域
+=================================== */
+
+.real_time_estimate-main {
+  width: min(1310px, 90%);
+  margin: 0 auto;
+  padding: 90px 0 120px;
+}
+
+.horizontal-divider {
+  height: 1px;
+  margin: 50px 0 24px;
+
+  background: #ebe4dd;
+}
+
+
+/* ===================================
+   頁面標題
+=================================== */
+
+.real_time_estimate-heading {
+  max-width: 720px;
+  margin-bottom: 52px;
+}
+
+.real_time_estimate-label {
+  margin: 0 0 16px;
+
+  color: #9d8d80;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  letter-spacing: 0.17em;
+}
+
+.real_time_estimate-heading h1 {
+  margin: 0;
+
+  color: var(--text-main);
+
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.25;
+
+  letter-spacing: -0.02em;
+}
+
+.real_time_estimate-description {
+  max-width: 650px;
+  margin: 24px 0 0;
+
+  color: var(--text-second);
+
+  font-size: 18px;
+  line-height: 1.85;
+}
+
+
+/* ===================================
+   主要上傳卡片
+=================================== */
+
+.real_time_estimate-background {
+  width: 100%;
+  min-height: 440px;
+  padding: 34px;
+
+  display: flex;
+  flex-direction: column;
+
+  background: rgba(255, 255, 255, 0.94);
+
+  border: 1px solid #e7dfd7;
+  border-radius: 26px;
+
+  box-shadow:
+    0 18px 42px
+    rgba(89, 75, 63, 0.1);
+}
+
+.real_time_estimate-background.has-result {
+  min-height: auto;
+}
+
+#real_time_estimate_video {
+  display: none;
+  width: 100%;
+  min-height: 320px;
+  max-height: 520px;
+  aspect-ratio: 16 / 9;
+  background: #111111;
+  border-radius: 18px;
+  object-fit: contain;
+}
+
+.real_time_estimate-background.camera-active #real_time_estimate_video {
+  display: block;
+}
+
+.real_time_estimate-background.camera-active .all-middle-real_time_estimate-image {
+  display: none;
+}
+
+.real_time_estimate-live-status {
+  display: none;
+  margin: 14px 0 0;
+  color: var(--text-second);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.real_time_estimate-background.camera-active .real_time_estimate-live-status {
+  display: block;
+}
+
+.real_time_estimate-live-controls {
+  display: none;
+  margin: 16px 0 0;
+  justify-content: flex-end;
+}
+
+.real_time_estimate-background.camera-active .real_time_estimate-live-controls {
+  display: flex;
+}
+
+.real_time_estimate-stop-button {
+  min-height: 43px;
+  padding: 0 18px;
+  color: #ffffff;
+  background: #8f5d56;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.real_time_estimate-stop-button:hover {
+  transform: translateY(-2px);
+  background: #744943;
+}
+
+
+/* ===================================
+   上傳選擇區
+=================================== */
+
+/* ===================================
+   上傳影片區
+=================================== */
+
+.real_time_estimate-page .all-middle-real_time_estimate-image {
+  width: 100%;
+  min-height: 210px;
+  padding: 38px 44px;
+
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr) 150px;
+  align-items: center;
+  column-gap: 28px;
+
+  background: #fbf8f4;
+  border: 1px solid #dac9b8;
+  border-radius: 20px;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.real_time_estimate-page .all-middle-real_time_estimate-image:hover {
+  transform: translateY(-3px);
+
+  border-color: #b9a18c;
+
+  box-shadow:
+    0 16px 34px
+    rgba(89, 75, 63, 0.1);
+}
+
+
+/* 左側上傳圖示 */
+
+.real_time_estimate-page .real_time_estimate-icon-circle {
+  width: 76px;
+  height: 76px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #f1e9e1;
+  border-radius: 50%;
+}
+
+.real_time_estimate-page .real_time_estimate-icon-circle img {
+  width: 34px;
+  height: 34px;
+
+  margin: 0;
+
+  display: block;
+
+  object-fit: contain;
+  opacity: 1;
+}
+
+
+/* 中間文字 */
+
+.real_time_estimate-page .real_time_estimate-prompt-content {
+  min-width: 0;
+  display: block;
+}
+
+.real_time_estimate-page .real_time_estimate-prompt-content h2 {
+  margin: 0 0 10px;
+
+  color: #17211f !important;
+
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+
+  text-align: left;
+}
+
+.real_time_estimate-page .real_time_estimate-prompt-content p {
+  margin: 0;
+
+  color: #6f6a65 !important;
+
+  font-size: 15px;
+  line-height: 1.7;
+
+  text-align: left;
+}
+
+
+/* 右側按鈕 */
+
+.real_time_estimate-page .all-middle-real_time_estimate-text {
+  width: 150px;
+  min-height: 50px;
+  padding: 0 22px;
+
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+
+  color: #ffffff !important;
+  background: #a99888 !important;
+
+  border-radius: 8px;
+
+  font-size: 15px !important;
+  font-weight: 700;
+  line-height: 1;
+
+  text-align: center;
+  white-space: nowrap;
+
+  box-shadow:
+    0 12px 26px
+    rgba(89, 75, 63, 0.15);
+
+  box-sizing: border-box;
+}
+
+.real_time_estimate-page .all-middle-real_time_estimate-image:hover
+.all-middle-real_time_estimate-text {
+  color: #ffffff !important;
+  background: #8f7e71 !important;
+}
+
+/* ===================================
+   上傳支援資訊
+=================================== */
+
+.real_time_estimate-support {
+  min-height: 82px;
+  padding: 0 26px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 38px;
+
+  border-bottom: 1px solid #ebe4dd;
+}
+
+.support-item {
+  min-width: 130px;
+
+  text-align: center;
+}
+
+.support-title {
+  display: block;
+
+  color: #948b84;
+
+  font-size: 12px;
+}
+
+.support-item strong {
+  display: block;
+
+  margin-top: 6px;
+
+  color: #3c3733;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.support-divider {
+  width: 1px;
+  height: 34px;
+
+  background: #e5ddd6;
+}
+
+
+/* ===================================
+   模型選擇器
+=================================== */
+
+.camera-chooser,
+.model-selector {
+  min-height: 128px;
+  padding: 25px 6px 0;
+
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  align-items: center;
+
+  gap: 30px;
+}
+
+.camera-chooser-title span,
+.model-selector-title span {
+  display: block;
+
+  color: var(--text-main);
+
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.camera-chooser-title small,
+.model-selector-title small {
+  display: block;
+
+  margin-top: 6px;
+
+  color: var(--text-second);
+
+  font-size: 12px;
+}
+
+.camera-options,
+.model-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 14px;
+}
+
+.camera-option,
+.model-option {
+  position: relative;
+
+  min-height: 72px;
+  padding: 14px 20px 14px 48px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  background: #faf7f3;
+
+  border: 1px solid #e7dfd7;
+  border-radius: 12px;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.camera-option:hover,
+.model-option:hover {
+  transform: translateY(-2px);
+
+  border-color: #cdbdad;
+}
+
+.camera-option:has(input:checked),
+.model-option:has(input:checked) {
+  background: #eee5dc;
+
+  border-color: var(--taupe);
+
+  box-shadow:
+    0 10px 22px
+    rgba(89, 75, 63, 0.08);
+}
+
+.camera-option input,
+.model-option input {
+  position: absolute;
+  left: 20px;
+  top: 26px;
+
+  width: 16px;
+  height: 16px;
+
+  margin: 0;
+
+  accent-color: var(--taupe-dark);
+}
+
+.camera-name,
+.model-name {
+  color: #2f2b28;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.camera-option small,
+.model-option small {
+  margin-top: 5px;
+
+  color: #8b837d;
+
+  font-size: 11px;
+}
+
+
+/* ===================================
+   載入與結果顯示狀態
+=================================== */
+
+.real_time_estimate-loading,
+.real_time_estimate-result {
+  display: none;
+}
+
+.real_time_estimate-background.is-loading .all-middle-real_time_estimate-image,
+.real_time_estimate-background.is-loading .real_time_estimate-support,
+.real_time_estimate-background.is-loading .camera-chooser,
+.real_time_estimate-background.is-loading .model-selector,
+.real_time_estimate-background.has-result .all-middle-real_time_estimate-image,
+.real_time_estimate-background.has-result .real_time_estimate-support,
+.real_time_estimate-background.has-result .camera-chooser,
+.real_time_estimate-background.has-result .model-selector {
+  display: none;
+}
+
+.real_time_estimate-background.is-loading .real_time_estimate-loading {
+  display: flex;
+}
+
+.real_time_estimate-background.has-result .real_time_estimate-result {
+  display: flex;
+}
+
+
+/* ===================================
+   載入中
+=================================== */
+
+.real_time_estimate-loading {
+  min-height: 370px;
+
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 14px;
+
+  text-align: center;
+}
+
+.real_time_estimate-spinner {
+  width: 58px;
+  height: 58px;
+
+  margin-bottom: 8px;
+
+  border: 6px solid #eee5dc;
+  border-top-color: var(--taupe-dark);
+  border-radius: 50%;
+
+  animation: real_time_estimateSpin 0.8s linear infinite;
+}
+
+@keyframes real_time_estimateSpin {
+
+  to {
+    transform: rotate(360deg);
+  }
+
+}
+
+.real_time_estimate-loading-title {
+  color: var(--text-main);
+
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.real_time_estimate-loading p {
+  max-width: 540px;
+  margin: 0;
+
+  color: var(--text-second);
+
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.real_time_estimate-loading-subtitle {
+  max-width: 700px;
+
+  color: #8b837d;
+
+  font-size: 13px;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ===================================
+   分析結果
+=================================== */
+
+.real_time_estimate-result {
+  width: 100%;
+
+  flex-direction: column;
+
+  gap: 20px;
+}
+
+.result-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 20px;
+}
+
+.result-kicker {
+  margin: 0 0 7px;
+
+  color: #9d8d80;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  letter-spacing: 0.16em;
+}
+
+.result-title {
+  color: var(--text-main);
+
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.result-filename {
+  margin-top: 7px;
+
+  color: var(--text-second);
+
+  font-size: 14px;
+
+  overflow-wrap: anywhere;
+}
+
+.result-real_time_estimate-again {
+  min-height: 43px;
+  padding: 0 18px;
+
+  color: #ffffff;
+  background: var(--taupe);
+
+  border: none;
+  border-radius: 7px;
+
+  cursor: pointer;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.result-real_time_estimate-again:hover {
+  transform: translateY(-2px);
+
+  background: var(--taupe-dark);
+}
+
+.result-score-row {
+  min-height: 150px;
+  padding: 25px 28px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  background: #f5efe9;
+
+  border: 1px solid #e8dfd6;
+  border-radius: 16px;
+}
+
+.result-score-title {
+  display: block;
+
+  margin-bottom: 12px;
+
+  color: #8b837d;
+
+  font-size: 13px;
+}
+
+.result-score {
+  display: flex;
+  align-items: baseline;
+
+  gap: 7px;
+}
+
+.result-score span {
+  color: var(--text-main);
+
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.result-score small {
+  color: #8b837d;
+
+  font-size: 14px;
+}
+
+.result-label {
+  min-width: 120px;
+  padding: 13px 18px;
+
+  text-align: center;
+
+  color: #4a413a;
+  background: var(--taupe-light);
+
+  border-radius: 999px;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+
+  gap: 14px;
+}
+
+.result-grid > div,
+.probability-list > div {
+  min-width: 0;
+  padding: 19px;
+
+  background: #faf7f3;
+
+  border: 1px solid #e8dfd6;
+  border-radius: 12px;
+}
+
+.result-grid span,
+.probability-list span {
+  display: block;
+
+  color: #8b837d;
+
+  font-size: 12px;
+}
+
+.result-grid strong,
+.probability-list strong {
+  display: block;
+
+  margin-top: 8px;
+
+  color: var(--text-main);
+
+  font-size: 18px;
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+}
+
+.probability-section {
+  padding: 24px;
+
+  background: #faf7f3;
+
+  border: 1px solid #e8dfd6;
+  border-radius: 14px;
+}
+
+.probability-section h3 {
+  margin: 0 0 16px;
+
+  color: var(--text-main);
+
+  font-size: 17px;
+}
+
+.probability-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 14px;
+}
+
+.probability-list > div {
+  background: #ffffff;
+}
+
+
+/* ===================================
+   推論時間區域
+=================================== */
+
+.inference-note {
+  margin-top: 75px;
+}
+
+.inference-heading {
+  margin-bottom: 30px;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+
+  gap: 50px;
+}
+
+.inference-label {
+  margin: 0 0 10px;
+
+  color: #9d8d80;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  letter-spacing: 0.16em;
+}
+
+.inference-heading h2 {
+  margin: 0;
+
+  color: var(--text-main);
+
+  font-size: 31px;
+  font-weight: 700;
+}
+
+.inference-description {
+  max-width: 580px;
+  margin: 0;
+
+  color: var(--text-second);
+
+  font-size: 15px;
+  line-height: 1.75;
+
+  text-align: right;
+}
+
+
+/* ===================================
+   推論時間表格
+=================================== */
+
+.inference-table-wrap {
+  overflow: hidden;
+
+  background: #ffffff;
+
+  border: 1px solid #e4dbd3;
+  border-radius: 18px;
+
+  box-shadow:
+    0 18px 42px
+    rgba(89, 75, 63, 0.09);
+}
+
+.inference-time-table {
+  width: 100%;
+
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  background: #ffffff;
+}
+
+.inference-time-table thead {
+  display: table-header-group;
+}
+
+.inference-time-table thead tr {
+  height: 64px;
+}
+
+.inference-time-table th,
+.inference-time-table td {
+  height: 72px;
+  padding: 16px 22px;
+
+  border-right: 1px solid #e7dfd7;
+  border-bottom: 1px solid #e7dfd7;
+
+  color: var(--text-main);
+
+  font-size: 16px;
+  line-height: 1.4;
+
+  text-align: center;
+  vertical-align: middle;
+}
+
+.inference-time-table thead th {
+  height: 64px;
+
+  color: #ffffff !important;
+  background: #a99888 !important;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.inference-time-table tbody tr {
+  height: 72px;
+}
+
+.inference-time-table tbody th,
+.inference-time-table tbody td {
+  background: #ffffff;
+}
+
+.inference-time-table tbody th {
+  text-align: left;
+
+  color: var(--text-main);
+
+  font-weight: 700;
+}
+
+.inference-time-table tbody td {
+  color: #2f2b28;
+}
+
+.inference-time-table tr:last-child th,
+.inference-time-table tr:last-child td {
+  border-bottom: none;
+}
+
+.inference-time-table th:last-child,
+.inference-time-table td:last-child {
+  border-right: none;
+}
+
+.inference-time-table tbody tr:hover th,
+.inference-time-table tbody tr:hover td {
+  background: #faf7f3;
+}
+
+.model-table-icon {
+  width: 30px;
+  height: 30px;
+
+  margin-right: 12px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--taupe-dark);
+  background: #f1ebe5;
+
+  border: 1px solid #e2d8cf;
+  border-radius: 50%;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  vertical-align: middle;
+}
+
+.recommended-label {
+  margin-left: 12px;
+  padding: 4px 8px;
+
+  color: #ffffff;
+  background: var(--taupe);
+
+  border-radius: 999px;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  vertical-align: middle;
+}
+
+.approx-cell {
+  position: relative;
+  padding: 12px 12px 28px;
+}
+
+.approx-cell span {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  margin-left: 0;
+
+  color: #8b837d;
+
+  font-size: 12px;
+  transform: translateY(-2px);
+}
