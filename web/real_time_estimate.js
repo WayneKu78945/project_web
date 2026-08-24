@@ -394,6 +394,8 @@ async function sendRealtimeClip(file, runId) {
     }
 
     if (isRealtimeRunning && runId === realtimeRunId) {
+      window.latestRealtimeEstimateResponse = data;
+      window.latestRealtimeAssessment = data.assessment || null;
       renderResult(data, file);
     }
   } finally {

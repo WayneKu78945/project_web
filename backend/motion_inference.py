@@ -304,7 +304,7 @@ def _extract_skeleton(video_path, pose_model, device):
     keypoint = np.array(all_keypoints, dtype=np.float32)[np.newaxis, ...]
     keypoint_score = np.array(all_scores, dtype=np.float32)[np.newaxis, ...]
 
-    return keypoint, keypoint_score, (height, width), keypoint.shape[1]
+    return keypoint, keypoint_score, (height, width), keypoint.shape[1], fps
 
 
 def _get_pred_scores(result):
@@ -339,8 +339,16 @@ def predict_video_score(video_path, model_size="large"):
     _add_mmaction_candidates_to_path()
     from mmaction.apis import inference_recognizer
 
-    keypoint, keypoint_score, img_shape, total_frames = _extract_skeleton(
+    keypoint, keypoint_score, img_shape, total_frames, fps = _extract_skeleton(
         video_path, pose_model, device
+    )
+    from estimate_algorithm import SquatAssessmentConfig, analyze_squat
+
+    assessment = analyze_squat(
+        keypoint,
+        keypoint_score,
+        fps=fps,
+        config=SquatAssessmentConfig(keypoint_conf=CONF_GATING_THRESHOLD),
     )
 
     data = dict(
@@ -371,7 +379,9 @@ def predict_video_score(video_path, model_size="large"):
             "high": round(float(probs[2]), 4),
         },
         "total_frames": int(total_frames),
+        "fps": round(float(fps), 3),
         "img_shape": [int(img_shape[0]), int(img_shape[1])],
         "device": device,
         "pose_model_size": model_size,
+        "assessment": assessment,
     }
