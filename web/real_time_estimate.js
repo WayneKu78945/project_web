@@ -6,10 +6,12 @@ const cameraOptions = document.getElementById("camera_options");
 const liveLoadingFilename = document.getElementById("real_time_estimate_loading_filename");
 const liveToggle = document.getElementById("real_time_estimate_toggle");
 const liveStatus = document.getElementById("real_time_estimate_live_status");
+const liveCountdown = document.getElementById("real_time_estimate_countdown");
+const liveCountdownNumber = document.getElementById("real_time_estimate_countdown_number");
 const liveStop = document.getElementById("real_time_estimate_stop");
 
 const clipDurationMs = 3400;
-const countdownSeconds = 3;
+const countdownSeconds = 5;
 
 const resultFields = {
   filename: document.getElementById("result_filename"),
@@ -38,6 +40,20 @@ function updateLiveStatus(message) {
     liveStatus.textContent = message;
     liveStatus.style.display = message ? "block" : "";
   }
+}
+
+function updateCountdown(secondsLeft) {
+  if (!liveCountdown || !liveCountdownNumber) {
+    return;
+  }
+
+  if (secondsLeft > 0) {
+    liveCountdownNumber.textContent = String(secondsLeft);
+    liveCountdown.hidden = false;
+    return;
+  }
+
+  liveCountdown.hidden = true;
 }
 
 function wait(ms) {
@@ -169,7 +185,7 @@ async function openCamera() {
     cameraVideo.srcObject = stream;
     cameraPanel.classList.add("camera-active");
     await cameraVideo.play();
-    updateLiveStatus("相機已啟動，3 秒後開始錄製。");
+    updateLiveStatus("相機已啟動，5 秒後開始錄製。");
     await renderCameraOptions(selectedDeviceId);
     startRealtimeLoop();
   } catch (error) {
@@ -181,6 +197,7 @@ async function openCamera() {
 function stopRealtimeLoop() {
   isRealtimeRunning = false;
   realtimeRunId += 1;
+  updateCountdown(0);
 
   if (activeUploadController) {
     activeUploadController.abort();
@@ -223,17 +240,21 @@ function startRealtimeLoop() {
 async function runCountdownThenRecord(runId) {
   for (let secondsLeft = countdownSeconds; secondsLeft > 0; secondsLeft -= 1) {
     if (!isRealtimeRunning || runId !== realtimeRunId) {
+      updateCountdown(0);
       return;
     }
 
     updateLiveStatus(secondsLeft + " 秒後開始錄製並上傳。");
+    updateCountdown(secondsLeft);
     await wait(1000);
   }
 
   if (!isRealtimeRunning || runId !== realtimeRunId) {
+    updateCountdown(0);
     return;
   }
 
+  updateCountdown(0);
   recordAndSendNextClip(runId);
 }
 
