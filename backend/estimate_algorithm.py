@@ -58,7 +58,7 @@ class SquatAssessmentConfig:
     trunk_tilt_penalty_per_deg: float = 3.0
     wrist_shoulder_level_limit: float = 0.2
     arm_level_penalty_per_norm: float = 120.0
-    elbow_extension_min_deg: float = 155.0
+    elbow_extension_min_deg: float = 170.0
     elbow_penalty_per_deg: float = 2.0
     fv_delta_sec: float = 0.30
     fv_score_exponent: float = 4.0
