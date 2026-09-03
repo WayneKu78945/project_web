@@ -457,21 +457,30 @@ function convertNoteToAdvice(note) {
   if (text.includes("below target depth")) {
     return {
       title: "下蹲深度不足",
-      message: "下蹲時可以再降低臀部位置，讓膝關節達到較完整的彎曲幅度。"
+      message: withAdviceRepPrefix(
+        note,
+        "下蹲時可以再降低臀部位置，讓膝關節達到較完整的彎曲幅度。"
+      )
     };
   }
 
   if (text.includes("exceeded target depth")) {
     return {
       title: "下蹲深度過深",
-      message: "目前下蹲幅度較深，建議控制下蹲深度並維持穩定姿勢。"
+      message: withAdviceRepPrefix(
+        note,
+        "目前下蹲幅度較深，建議控制下蹲深度並維持穩定姿勢。"
+      )
     };
   }
 
   if (text.includes("trunk forward tilt")) {
     return {
       title: "上半身前傾過多",
-      message: "下蹲時保持胸口抬起並收緊核心，避免身體過度向前傾。"
+      message: withAdviceRepPrefix(
+        note,
+        "下蹲時保持胸口抬起並收緊核心，避免身體過度向前傾。"
+      )
     };
   }
 
@@ -480,7 +489,10 @@ function convertNoteToAdvice(note) {
   ) {
     return {
       title: "手臂位置需要調整",
-      message: "建議保持手腕接近肩膀高度，讓上半身姿勢更加穩定。"
+      message: withAdviceRepPrefix(
+        note,
+        "建議保持手腕接近肩膀高度，讓上半身姿勢更加穩定。"
+      )
     };
   }
 
@@ -489,14 +501,20 @@ function convertNoteToAdvice(note) {
   ) {
     return {
       title: "手肘沒有完全伸展",
-      message: "進行動作時可以將手肘伸直，維持較穩定的手臂姿勢。"
+      message: withAdviceRepPrefix(
+        note,
+        "進行動作時可以將手肘伸直，維持較穩定的手臂姿勢。"
+      )
     };
   }
 
   if (text.includes("rhythm variability is high")) {
     return {
       title: "動作節奏不穩定",
-      message: "建議維持較一致的下蹲與起身速度，避免忽快忽慢。"
+      message: withAdviceRepPrefix(
+        note,
+        "建議維持較一致的下蹲與起身速度，避免忽快忽慢。"
+      )
     };
   }
 
@@ -506,14 +524,41 @@ function convertNoteToAdvice(note) {
   ) {
     return {
       title: "姿勢辨識不完整",
-      message: "請確認身體完整出現在畫面中，並避免遮擋關節位置。"
+      message: withAdviceRepPrefix(
+        note,
+        "請確認身體完整出現在畫面中，並避免遮擋關節位置。"
+      )
     };
   }
 
   return {
     title: "動作提醒",
-    message: note
+    message: withAdviceRepPrefix(note, removeAdviceRepPrefix(note))
   };
+}
+
+function getAdviceRepPrefix(note) {
+  const match = String(note).match(/^Reps?\s+([\d,\s]+):/i);
+  if (!match) {
+    return "";
+  }
+
+  const reps = match[1]
+    .split(",")
+    .map(function (rep) {
+      return rep.trim();
+    })
+    .filter(Boolean);
+
+  return reps.length ? "第 " + reps.join("、") + " 下：" : "";
+}
+
+function removeAdviceRepPrefix(note) {
+  return String(note).replace(/^Reps?\s+[\d,\s]+:\s*/i, "");
+}
+
+function withAdviceRepPrefix(note, message) {
+  return getAdviceRepPrefix(note) + message;
 }
 
 function renderResult(data, file) {

@@ -819,19 +819,44 @@ def _summarize(repetition_results: list[dict[str, Any]], fps: float) -> dict[str
     ]
 
     depth_counts: dict[str, int] = {}
+    depth_issue_reps: dict[str, list[int]] = {
+        "below_target_depth": [],
+        "exceeded_target_depth": [],
+    }
     cf_violations: dict[str, int] = {}
+    cf_violation_reps: dict[str, list[int]] = {}
     rhythm_counts: dict[str, int] = {}
+    rhythm_issue_reps: dict[str, list[int]] = {
+        "too_fast": [],
+        "too_slow": [],
+    }
     camera_issue_reps: list[int] = []
+    problem_rep_indices: set[int] = set()
     for rep in repetition_results:
+        rep_index = rep["index"]
         depth_class = rep["po"]["classification"]
         depth_counts[depth_class] = depth_counts.get(depth_class, 0) + 1
+        if depth_class == "too_shallow":
+            depth_issue_reps["below_target_depth"].append(rep_index)
+            problem_rep_indices.add(rep_index)
+        elif depth_class == "too_deep":
+            depth_issue_reps["exceeded_target_depth"].append(rep_index)
+            problem_rep_indices.add(rep_index)
+
         rhythm = rep["fv"]["rhythm_label"]
         rhythm_counts[rhythm] = rhythm_counts.get(rhythm, 0) + 1
+        if rhythm in rhythm_issue_reps:
+            rhythm_issue_reps[rhythm].append(rep_index)
+            problem_rep_indices.add(rep_index)
+
         for violation in rep["cf"]["violations"]:
             key = violation.split(" for ")[0]
             cf_violations[key] = cf_violations.get(key, 0) + 1
+            cf_violation_reps.setdefault(key, []).append(rep_index)
+            problem_rep_indices.add(rep_index)
         if rep["po"].get("camera_issues") or rep["cf"].get("camera_issues"):
-            camera_issue_reps.append(rep["index"])
+            camera_issue_reps.append(rep_index)
+            problem_rep_indices.add(rep_index)
 
     return {
         "repetition_count": len(repetition_results),
@@ -850,6 +875,14 @@ def _summarize(repetition_results: list[dict[str, Any]], fps: float) -> dict[str
         "cf_violation_counts": cf_violations,
         "camera_issue_repetitions": camera_issue_reps,
         "rhythm_counts": rhythm_counts,
+        "problem_repetitions": {
+            "all": sorted(problem_rep_indices),
+            "below_target_depth": depth_issue_reps["below_target_depth"],
+            "exceeded_target_depth": depth_issue_reps["exceeded_target_depth"],
+            "cf_violations": cf_violation_reps,
+            "camera_issues": camera_issue_reps,
+            "rhythm": rhythm_issue_reps,
+        },
         "average_period_sec": _round_or_none(_mean_or_none(periods)),
         "period_cv": _round_or_none(_coefficient_of_variation(periods)),
         "notes": _summary_notes(repetition_results, periods),
@@ -864,12 +897,20 @@ def _summary_notes(
     if not repetition_results:
         return ["No complete squat repetitions were detected."]
 
-    shallow = sum(rep["po"]["classification"] == "too_shallow" for rep in repetition_results)
-    deep = sum(rep["po"]["classification"] == "too_deep" for rep in repetition_results)
-    if shallow:
-        notes.append(f"{shallow} repetition(s) were below target depth.")
-    if deep:
-        notes.append(f"{deep} repetition(s) exceeded target depth.")
+    shallow_reps = [
+        rep["index"]
+        for rep in repetition_results
+        if rep["po"]["classification"] == "too_shallow"
+    ]
+    deep_reps = [
+        rep["index"]
+        for rep in repetition_results
+        if rep["po"]["classification"] == "too_deep"
+    ]
+    if shallow_reps:
+        notes.append(f"{_format_rep_indices(shallow_reps)}: below target depth.")
+    if deep_reps:
+        notes.append(f"{_format_rep_indices(deep_reps)}: exceeded target depth.")
 
     for rep in repetition_results:
         for camera_issue in rep["po"].get("camera_issues", []):
@@ -878,11 +919,21 @@ def _summary_notes(
             notes.append(f"Rep {rep['index']}: {violation}.")
         for camera_issue in rep["cf"].get("camera_issues", []):
             notes.append(f"Rep {rep['index']}: {camera_issue}.")
+        rhythm = rep["fv"].get("rhythm_label")
+        if rhythm == "too_fast":
+            notes.append(f"Rep {rep['index']}: rhythm variability is high (too fast).")
+        elif rhythm == "too_slow":
+            notes.append(f"Rep {rep['index']}: rhythm variability is high (too slow).")
 
     cv = _coefficient_of_variation(periods)
     if cv is not None and cv > 0.20:
         notes.append("Overall rhythm variability is high.")
     return notes
+
+
+def _format_rep_indices(indices: list[int]) -> str:
+    label = "Rep" if len(indices) == 1 else "Reps"
+    return f"{label} {', '.join(str(index) for index in indices)}"
 
 
 def _normalize_side(side: str) -> str:
