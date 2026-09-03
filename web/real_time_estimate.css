@@ -754,6 +754,99 @@
   border-radius: 12px;
 }
 
+.advice-section {
+  padding: 26px;
+  background: #faf7f3;
+  border: 1px solid #e8dfd6;
+  border-radius: 14px;
+}
+
+.advice-header {
+  margin-bottom: 18px;
+}
+
+.advice-kicker {
+  margin: 0 0 7px;
+  color: #9d8d80;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.advice-header h3 {
+  margin: 0;
+  color: var(--text-main);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.advice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.advice-item {
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+
+  background: #ffffff;
+  border: 1px solid #e8dfd6;
+  border-radius: 12px;
+}
+
+.advice-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #ffffff;
+  background: #a99888;
+  border-radius: 50%;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.advice-content strong {
+  display: block;
+  margin-bottom: 6px;
+
+  color: var(--text-main);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.advice-content p {
+  margin: 0;
+
+  color: var(--text-second);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.advice-good .advice-icon {
+  background: #8f9a83;
+}
+
+.advice-empty {
+  padding: 20px;
+
+  color: var(--text-second);
+  background: #ffffff;
+
+  border: 1px solid #e8dfd6;
+  border-radius: 12px;
+
+  font-size: 14px;
+}
+
 .result-grid span,
 .probability-list span {
   display: block;

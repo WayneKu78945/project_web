@@ -9,6 +9,7 @@ const liveStatus = document.getElementById("real_time_estimate_live_status");
 const liveCountdown = document.getElementById("real_time_estimate_countdown");
 const liveCountdownNumber = document.getElementById("real_time_estimate_countdown_number");
 const liveStop = document.getElementById("real_time_estimate_stop");
+const adviceList = document.getElementById("advice_list");
 
 const clipDurationMs = 3400;
 const countdownSeconds = 5;
@@ -404,6 +405,117 @@ async function sendRealtimeClip(file, runId) {
   }
 }
 
+function renderAdvice(assessment) {
+  if (!adviceList) {
+    return;
+  }
+
+  adviceList.innerHTML = "";
+
+  const notes = assessment?.summary?.notes || [];
+
+  if (notes.length === 0) {
+    const item = document.createElement("div");
+    item.className = "advice-item advice-good";
+
+    item.innerHTML = `
+      <div class="advice-icon">✓</div>
+
+      <div class="advice-content">
+        <strong>目前沒有偵測到明顯問題</strong>
+        <p>請繼續保持穩定的動作與節奏。</p>
+      </div>
+    `;
+
+    adviceList.appendChild(item);
+    return;
+  }
+
+  notes.forEach(function (note) {
+    const advice = convertNoteToAdvice(note);
+
+    const item = document.createElement("div");
+    item.className = "advice-item";
+
+    item.innerHTML = `
+      <div class="advice-icon">!</div>
+
+      <div class="advice-content">
+        <strong>${advice.title}</strong>
+        <p>${advice.message}</p>
+      </div>
+    `;
+
+    adviceList.appendChild(item);
+  });
+}
+
+
+function convertNoteToAdvice(note) {
+  const text = String(note).toLowerCase();
+
+  if (text.includes("below target depth")) {
+    return {
+      title: "下蹲深度不足",
+      message: "下蹲時可以再降低臀部位置，讓膝關節達到較完整的彎曲幅度。"
+    };
+  }
+
+  if (text.includes("exceeded target depth")) {
+    return {
+      title: "下蹲深度過深",
+      message: "目前下蹲幅度較深，建議控制下蹲深度並維持穩定姿勢。"
+    };
+  }
+
+  if (text.includes("trunk forward tilt")) {
+    return {
+      title: "上半身前傾過多",
+      message: "下蹲時保持胸口抬起並收緊核心，避免身體過度向前傾。"
+    };
+  }
+
+  if (
+    text.includes("wrist is not held near shoulder level")
+  ) {
+    return {
+      title: "手臂位置需要調整",
+      message: "建議保持手腕接近肩膀高度，讓上半身姿勢更加穩定。"
+    };
+  }
+
+  if (
+    text.includes("elbow is not extended")
+  ) {
+    return {
+      title: "手肘沒有完全伸展",
+      message: "進行動作時可以將手肘伸直，維持較穩定的手臂姿勢。"
+    };
+  }
+
+  if (text.includes("rhythm variability is high")) {
+    return {
+      title: "動作節奏不穩定",
+      message: "建議維持較一致的下蹲與起身速度，避免忽快忽慢。"
+    };
+  }
+
+  if (
+    text.includes("camera") ||
+    text.includes("keypoint")
+  ) {
+    return {
+      title: "姿勢辨識不完整",
+      message: "請確認身體完整出現在畫面中，並避免遮擋關節位置。"
+    };
+  }
+
+  return {
+    title: "動作提醒",
+    message: note
+  };
+}
+
 function renderResult(data, file) {
   resultFields.filename.textContent = file.name;
   resultFields.score.textContent = data.score ?? "--";
@@ -416,6 +528,7 @@ function renderResult(data, file) {
   resultFields.probLow.textContent = formatPercent(data.probabilities && data.probabilities.low);
   resultFields.probMid.textContent = formatPercent(data.probabilities && data.probabilities.mid);
   resultFields.probHigh.textContent = formatPercent(data.probabilities && data.probabilities.high);
+  renderAdvice(data.assessment);
 
   updateLiveStatus("第 " + clipIndex + " 段分析完成，正在準備下一段...");
   setRealtimeState("result", true);
