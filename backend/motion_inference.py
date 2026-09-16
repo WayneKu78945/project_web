@@ -42,6 +42,7 @@ ONE_EURO_MIN_CUTOFF = 1.4
 ONE_EURO_BETA = 0.04
 ONE_EURO_D_CUTOFF = 1.0
 CONF_GATING_THRESHOLD = 0.3
+POSE_ANIMATION_FPS = 15.0
 
 _lock = threading.Lock()
 _pose_models = {}
@@ -265,6 +266,7 @@ def _extract_skeleton(video_path, pose_model, device):
 
     dt = 1.0 / fps
     smoother = OneEuroFilter()
+    raw_keypoints = []
     all_keypoints = []
     all_scores = []
 
@@ -292,6 +294,7 @@ def _extract_skeleton(video_path, pose_model, device):
             for invalid_idx in INVALID_KEYPOINTS:
                 scores[invalid_idx] = 0.0
 
+            raw_keypoints.append(keypoints.copy())
             keypoints = smoother.update(keypoints, conf_scores=scores, dt=dt)
             all_keypoints.append(keypoints)
             all_scores.append(scores)
@@ -302,9 +305,10 @@ def _extract_skeleton(video_path, pose_model, device):
         raise RuntimeError("No readable frames found in uploaded video.")
 
     keypoint = np.array(all_keypoints, dtype=np.float32)[np.newaxis, ...]
+    raw_keypoint = np.array(raw_keypoints, dtype=np.float32)[np.newaxis, ...]
     keypoint_score = np.array(all_scores, dtype=np.float32)[np.newaxis, ...]
 
-    return keypoint, keypoint_score, (height, width), keypoint.shape[1], fps
+    return keypoint, raw_keypoint, keypoint_score, (height, width), keypoint.shape[1], fps
 
 
 def _get_pred_scores(result):
@@ -339,16 +343,22 @@ def predict_video_score(video_path, model_size="large"):
     _add_mmaction_candidates_to_path()
     from mmaction.apis import inference_recognizer
 
-    keypoint, keypoint_score, img_shape, total_frames, fps = _extract_skeleton(
+    keypoint, raw_keypoint, keypoint_score, img_shape, total_frames, fps = _extract_skeleton(
         video_path, pose_model, device
     )
-    from estimate_algorithm import SquatAssessmentConfig, analyze_squat
+    from estimate_algorithm import (
+        SquatAssessmentConfig,
+        analyze_squat,
+        correct_squat_pose_from_user,
+    )
+
+    assessment_config = SquatAssessmentConfig(keypoint_conf=CONF_GATING_THRESHOLD)
 
     assessment = analyze_squat(
         keypoint,
         keypoint_score,
         fps=fps,
-        config=SquatAssessmentConfig(keypoint_conf=CONF_GATING_THRESHOLD),
+        config=assessment_config,
     )
 
     data = dict(
@@ -365,6 +375,50 @@ def predict_video_score(video_path, model_size="large"):
     predicted_score = float((probs * CLASS_TO_TS).sum())
     predicted_label = int(np.argmax(probs))
     label_from_score = _score_to_label(predicted_score)
+
+    # Sample the animation along the original timeline at 15 FPS. Videos with
+    # a lower source frame rate keep every frame instead of duplicating poses.
+    sample_step = max(float(fps) / POSE_ANIMATION_FPS, 1.0)
+    frame_indices = np.rint(
+        np.arange(0, total_frames, sample_step, dtype=np.float64)
+    ).astype(int)
+    frame_indices = np.unique(np.clip(frame_indices, 0, total_frames - 1))
+    pose_animation = {
+        "frames": frame_indices.tolist(),
+        "raw": np.round(raw_keypoint[0, frame_indices], 1).tolist(),
+        "analyzed": np.round(keypoint[0, frame_indices], 1).tolist(),
+        "confidence": np.round(keypoint_score[0, frame_indices], 3).tolist(),
+        "fps": round(float(fps), 3),
+        "sampling_fps": round(min(float(fps), POSE_ANIMATION_FPS), 3),
+    }
+    corrected_full = correct_squat_pose_from_user(
+        raw_keypoint,
+        keypoint_score,
+        assessment=assessment,
+        config=assessment_config,
+    )
+    corrected_assessment = analyze_squat(
+        np.asarray(corrected_full["keypoints"], dtype=np.float32),
+        np.asarray(corrected_full["confidence"], dtype=np.float32),
+        fps=fps,
+        config=assessment_config,
+    )
+    remaining_violations = []
+    if assessment["repetitions"] and not corrected_assessment["repetitions"]:
+        remaining_violations.append("Corrected pose has no complete repetition")
+    for rep in corrected_assessment["repetitions"]:
+        if rep["po"]["classification"] != "target":
+            remaining_violations.append(f"Rep {rep['index']}: {rep['po']['classification']}")
+        remaining_violations.extend(
+            f"Rep {rep['index']}: {note}" for note in rep["cf"]["violations"]
+        )
+    corrected_full["remaining_violations"] = remaining_violations
+    corrected_pose = {
+        **{key: value for key, value in corrected_full.items()
+           if key not in {"keypoints", "confidence"}},
+        "keypoints": np.asarray(corrected_full["keypoints"])[frame_indices].tolist(),
+        "confidence": np.asarray(corrected_full["confidence"])[frame_indices].tolist(),
+    }
 
     return {
         "score": round(predicted_score, 2),
@@ -384,4 +438,6 @@ def predict_video_score(video_path, model_size="large"):
         "device": device,
         "pose_model_size": model_size,
         "assessment": assessment,
+        "pose_animation": pose_animation,
+        "corrected_pose": corrected_pose,
     }

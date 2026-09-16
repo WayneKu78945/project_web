@@ -84,7 +84,7 @@
 
         <p class="real_time_estimate-description">
           授予相機權限並選擇姿勢辨識模型，
-          系統將自動分析動作品質並產生評分結果。
+          左邊重播使用者動作，右邊以你的關節座標為基礎，顯示演算法校正後的深蹲動作。
         </p>
 
       </section>
@@ -97,8 +97,51 @@
 
 
 
-        <!-- 授取權限區 -->
-         <video id="real_time_estimate_video" autoplay playsinline muted></video>
+        <!-- 使用者動作與演算法校正後的雙骨架 -->
+        <div class="pose-stage">
+          <div class="pose-stage-card camera-stage">
+            <div class="pose-stage-header">
+              <div>
+                <span class="pose-stage-kicker">YOUR MOVEMENT</span>
+                <h2>你的動作火柴人</h2>
+              </div>
+              <span class="pose-stage-badge" id="pose_camera_badge">等待分析</span>
+            </div>
+            <div class="stick-figure-frame user-figure-frame">
+              <canvas id="pose_user_canvas" role="img" aria-label="使用者影片偵測出的動作火柴人"></canvas>
+              <span class="stick-figure-empty" id="pose_user_empty">等待第一段影片分析</span>
+            </div>
+            <p class="pose-stage-caption" id="pose_user_caption">顯示攝影機錄下的動作骨架。</p>
+          </div>
+
+          <div class="pose-stage-card reference-stage">
+            <div class="pose-stage-header">
+              <div>
+                <span class="pose-stage-kicker">CORRECTED MOVEMENT</span>
+                <h2>校正姿勢火柴人</h2>
+              </div>
+              <span class="pose-stage-badge guide-badge" id="pose_analysis_badge">等待校正</span>
+            </div>
+            <div class="stick-figure-frame analysis-figure-frame">
+              <canvas id="pose_analysis_canvas" role="img" aria-label="以使用者座標校正後的動作火柴人"></canvas>
+              <span class="stick-figure-empty" id="pose_analysis_empty">等待使用者姿勢校正</span>
+              <span class="reference-phase" id="pose_analysis_phase" hidden>分析中</span>
+            </div>
+            <p class="pose-stage-caption" id="pose_analysis_caption">只調整演算法判定違規的項目，其餘關節維持你的原始座標。</p>
+          </div>
+        </div>
+        <div class="reference-controls pose-playback-controls">
+          <button id="pose_animation_toggle" type="button" aria-pressed="false" disabled>暫停重播</button>
+          <span id="pose_playback_status">分析完成後，兩個火柴人會同步重播原始與校正動作。</span>
+        </div>
+        <div class="live-camera-preview">
+          <video id="real_time_estimate_video" autoplay playsinline muted></video>
+          <div class="camera-placeholder">
+            <img src="camera_icon.png" alt="">
+            <strong>開啟相機，開始練習</strong>
+            <span>讓全身進入畫面，並留出足夠的活動空間</span>
+          </div>
+        </div>
         <div
           class="real_time_estimate-live-status"
           id="real_time_estimate_live_status"
@@ -500,6 +543,7 @@
     </main>
 
 
+    <script src="./pose_visualizer.js" defer></script>
     <script src="./real_time_estimate.js" defer></script>
 
   </body>

@@ -186,6 +186,7 @@ async function openCamera() {
     cameraVideo.srcObject = stream;
     cameraPanel.classList.add("camera-active");
     await cameraVideo.play();
+    window.poseVisualizer?.setCameraActive();
     updateLiveStatus("相機已啟動，5 秒後開始錄製。");
     await renderCameraOptions(selectedDeviceId);
     startRealtimeLoop();
@@ -574,6 +575,12 @@ function renderResult(data, file) {
   resultFields.probMid.textContent = formatPercent(data.probabilities && data.probabilities.mid);
   resultFields.probHigh.textContent = formatPercent(data.probabilities && data.probabilities.high);
   renderAdvice(data.assessment);
+  window.poseVisualizer?.setAnimation(
+    data.pose_animation,
+    data.corrected_pose,
+    data.assessment,
+    clipIndex
+  );
 
   updateLiveStatus("第 " + clipIndex + " 段分析完成，正在準備下一段...");
   setRealtimeState("result", true);
@@ -659,4 +666,5 @@ if (liveToggle) {
 if (liveStop) {
   liveStop.addEventListener("click", stopRealtimeLoop);
 }
+
 })();

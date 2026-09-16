@@ -51,7 +51,6 @@ class SquatAssessmentConfig:
     po_deep_penalty_per_deg: float = 0.75
     enable_lr_asymmetry_check: bool = False
     lr_asymmetry_deg: float = 18.0
-    cf_near_side: str = "left"
     cf_min_violation_duration_sec: float = 0.30
     cf_min_violation_rep_ratio: float = 0.20
     trunk_tilt_limit_deg: float = 15.0
@@ -64,6 +63,290 @@ class SquatAssessmentConfig:
     fv_score_exponent: float = 4.0
     rhythm_tolerance_ratio: float = 0.20
 
+
+def correct_squat_pose_from_user(
+    keypoints: np.ndarray,
+    keypoint_scores: np.ndarray | None = None,
+    assessment: dict[str, Any] | None = None,
+    config: SquatAssessmentConfig | None = None,
+) -> dict[str, Any]:
+    """Apply filtered corrections only to PO/CF violations.
+
+    The returned motion starts with the user's own coordinates. Left and right
+    legs are evaluated independently and rotated around their fixed ankles;
+    left and right arms are also evaluated and corrected independently. The
+    assessment's repetition timing is retained.
+    """
+    cfg = config or SquatAssessmentConfig()
+    source, scores = _coerce_keypoints(keypoints, keypoint_scores)
+    if not len(source):
+        raise ValueError("No user frames were provided")
+    if scores is None:
+        scores = np.ones((len(source), 17), dtype=np.float32)
+    scores = scores.copy()
+    scores[:, :5] = 0.0
+    fps = float(assessment.get("metadata", {}).get("fps", 30.0)) if assessment else 30.0
+    if assessment is None:
+        assessment = analyze_squat(source, scores, fps=fps, config=cfg)
+    filled = _interpolate_missing(_mask_low_confidence(source, scores, cfg.keypoint_conf))
+
+    safe_depth_low = cfg.min_depth_deg + 3.0
+    safe_depth_high = cfg.max_target_depth_deg - 3.0
+    target_depth_center = float(np.clip(68.0, safe_depth_low, safe_depth_high))
+    target_depth_deep = float(np.clip(72.0, safe_depth_low, safe_depth_high))
+    safe_trunk = cfg.trunk_tilt_limit_deg - 2.0
+    safe_wrist = cfg.wrist_shoulder_level_limit - 0.02
+    safe_elbow = cfg.elbow_extension_min_deg + 2.0
+
+    shoulder_center = (filled[:, COCO["left_shoulder"]] + filled[:, COCO["right_shoulder"]]) / 2.0
+    hip_center = (filled[:, COCO["left_hip"]] + filled[:, COCO["right_hip"]]) / 2.0
+    trunk_lengths = np.linalg.norm(shoulder_center - hip_center, axis=1)
+    trunk_valid = np.all(scores[:, [5, 6, 11, 12]] >= cfg.keypoint_conf, axis=1)
+    torso_length = float(np.median(trunk_lengths[trunk_valid])) if np.any(trunk_valid) else 80.0
+    torso_length = max(torso_length, 10.0)
+
+    def rotate(vector: np.ndarray, angle: float) -> np.ndarray:
+        c, s = np.cos(angle), np.sin(angle)
+        return np.array([c * vector[0] - s * vector[1], s * vector[0] + c * vector[1]])
+
+    def ease(value: float) -> float:
+        value = float(np.clip(value, 0.0, 1.0))
+        return value * value * (3.0 - 2.0 * value)
+
+    standing = list(range(max(3, int(round(len(source) * cfg.standing_sample_ratio)))))
+    for rep in assessment.get("repetitions", []):
+        standing.extend([rep["start_frame"], rep["end_frame"]])
+    standing = [index for index in standing if index < len(source)]
+    trunk_vectors = shoulder_center - hip_center
+    signed_trunk = _signed_trunk_angle_series(filled)
+    standing_signed = float(np.median(signed_trunk[standing]))
+
+    flexion_by_side: dict[str, np.ndarray] = {}
+    forward_by_side: dict[str, float] = {}
+    for side in ("left", "right"):
+        knee, ankle = COCO[f"{side}_knee"], COCO[f"{side}_ankle"]
+        raw_flex = _knee_flexion_series(filled, side)
+        baseline = _standing_flexion_baseline(raw_flex, cfg)
+        flexion_by_side[side] = _correct_by_standing_baseline(raw_flex, baseline)
+        knee_forward = filled[:, knee, 0] - filled[:, ankle, 0]
+        forward_valid = (
+            (scores[:, knee] >= cfg.keypoint_conf)
+            & (scores[:, ankle] >= cfg.keypoint_conf)
+            & (np.abs(knee_forward) >= 5.0)
+        )
+        forward = float(np.median(knee_forward[forward_valid])) if np.any(forward_valid) else 1.0
+        forward_by_side[side] = -1.0 if forward < 0 else 1.0
+
+    candidate = source.copy()
+    applied: set[str] = set()
+
+    for rep in assessment.get("repetitions", []):
+        start = max(0, rep["start_frame"])
+        bottom = rep["bottom_frame"]
+        end = min(len(source) - 1, rep["end_frame"])
+        bottom_window = _bottom_window_slice(bottom, len(source), fps, cfg)
+        depth_corrections: dict[str, tuple[float, float]] = {}
+        for side in ("left", "right"):
+            hip, knee, ankle = (COCO[f"{side}_{name}"] for name in ("hip", "knee", "ankle"))
+            valid = np.all(
+                scores[bottom_window][:, [hip, knee, ankle]] >= cfg.keypoint_conf,
+                axis=1,
+            )
+            actual_depth = _nanmedian_or_none(flexion_by_side[side][bottom_window], valid)
+            if actual_depth is None:
+                continue
+            depth_class = _po_depth_classification(actual_depth, cfg)[0]
+            if depth_class == "too_shallow":
+                depth_corrections[side] = (actual_depth, target_depth_center)
+            elif depth_class == "too_deep":
+                depth_corrections[side] = (actual_depth, target_depth_deep)
+        cf_labels = " ".join(rep.get("cf", {}).get("violations", [])).lower()
+        trunk_flag = "trunk forward tilt" in cf_labels
+        wrist_flags = {
+            side: f"{side} wrist is not held near shoulder level" in cf_labels
+            for side in ("left", "right")
+        }
+        elbow_flags = {
+            side: f"{side} elbow is not extended" in cf_labels
+            for side in ("left", "right")
+        }
+
+        for frame in range(start, end + 1):
+            original = filled[frame]
+            if depth_corrections:
+                weight = (ease((frame - start) / max(1, bottom - start)) if frame <= bottom
+                          else ease((end - frame) / max(1, end - bottom)))
+                original_hip_center = (original[COCO["left_hip"]] + original[COCO["right_hip"]]) / 2.0
+                corrected_any_leg = False
+                for side, (actual_depth, depth_target) in depth_corrections.items():
+                    angle_delta = np.deg2rad((depth_target - actual_depth) * weight)
+                    ankle, knee, hip = (
+                        COCO[f"{side}_{name}"] for name in ("ankle", "knee", "hip")
+                    )
+                    if abs(angle_delta) <= 1e-6 or np.any(
+                        scores[frame, [ankle, knee, hip]] < cfg.keypoint_conf
+                    ):
+                        continue
+                    shin = original[knee] - original[ankle]
+                    thigh = original[hip] - original[knee]
+                    cross = shin[0] * thigh[1] - shin[1] * thigh[0]
+                    turn = -np.sign(cross) if abs(cross) > 1e-5 else forward_by_side[side]
+                    shin_rotation = turn * angle_delta * 0.55
+                    thigh_rotation = -turn * angle_delta * 0.45
+                    new_knee = original[ankle] + rotate(shin, shin_rotation)
+                    new_hip = new_knee + rotate(thigh, thigh_rotation)
+                    candidate[frame, knee] = new_knee
+                    candidate[frame, hip] = new_hip
+                    corrected_any_leg = True
+                if corrected_any_leg:
+                    corrected_hip_center = (
+                        candidate[frame, COCO["left_hip"]]
+                        + candidate[frame, COCO["right_hip"]]
+                    ) / 2.0
+                    upper_shift = corrected_hip_center - original_hip_center
+                    for side in ("left", "right"):
+                        for upper_joint in ("shoulder", "elbow", "wrist"):
+                            joint = COCO[f"{side}_{upper_joint}"]
+                            candidate[frame, joint] = source[frame, joint] + upper_shift
+                    applied.add("depth")
+
+            if trunk_flag and np.all(scores[frame, [5, 6, 11, 12]] >= cfg.keypoint_conf):
+                current = signed_trunk[frame]
+                trunk_delta = (current - standing_signed + 180.0) % 360.0 - 180.0
+                if abs(trunk_delta) > cfg.trunk_tilt_limit_deg:
+                    target_delta = np.sign(trunk_delta) * safe_trunk
+                    angle_delta = np.deg2rad(target_delta - trunk_delta)
+                    corrected_trunk = rotate(trunk_vectors[frame], angle_delta)
+                    current_hip_center = (candidate[frame, 11] + candidate[frame, 12]) / 2.0
+                    new_shoulder_center = current_hip_center + corrected_trunk
+                    current_shoulder_center = (candidate[frame, 5] + candidate[frame, 6]) / 2.0
+                    shift = new_shoulder_center - current_shoulder_center
+                    for side in ("left", "right"):
+                        for upper_joint in ("shoulder", "elbow", "wrist"):
+                            joint = COCO[f"{side}_{upper_joint}"]
+                            candidate[frame, joint] += shift
+                    applied.add("trunk")
+
+            for side in ("left", "right"):
+                shoulder_idx, elbow_idx, wrist_idx = _side_joint_indices(side)
+                arm_joints = [shoulder_idx, elbow_idx, wrist_idx]
+                if np.any(scores[frame, arm_joints] < cfg.keypoint_conf):
+                    continue
+                shoulder = candidate[frame, shoulder_idx]
+                elbow = candidate[frame, elbow_idx]
+                wrist = candidate[frame, wrist_idx]
+                if elbow_flags[side]:
+                    upper = elbow - shoulder
+                    lower = wrist - elbow
+                    turn = np.arctan2(
+                        upper[0] * lower[1] - upper[1] * lower[0], np.dot(upper, lower)
+                    )
+                    inner = 180.0 - abs(np.degrees(turn))
+                    if inner < cfg.elbow_extension_min_deg:
+                        turn_sign = np.sign(turn) if abs(turn) > 1e-6 else 1.0
+                        desired_turn = turn_sign * np.deg2rad(180.0 - safe_elbow)
+                        candidate[frame, wrist_idx] = elbow + rotate(lower, desired_turn - turn)
+                        wrist = candidate[frame, wrist_idx]
+                        applied.add("elbow")
+
+                if wrist_flags[side]:
+                    shoulder_width = max(float(np.linalg.norm(original[6] - original[5])), 1.0)
+                    original_level = abs(original[wrist_idx, 1] - original[shoulder_idx, 1]) / shoulder_width
+                    if original_level > cfg.wrist_shoulder_level_limit:
+                        upper = elbow - shoulder
+                        whole = wrist - shoulder
+                        length = float(np.linalg.norm(whole))
+                        if length > 1.0:
+                            target_y = np.sign(original[wrist_idx, 1] - original[shoulder_idx, 1])
+                            target_y *= min(safe_wrist * shoulder_width, length * 0.95)
+                            target_x = np.sign(whole[0]) * np.sqrt(
+                                max(length * length - target_y * target_y, 0.0)
+                            )
+                            delta = np.arctan2(target_y, target_x) - np.arctan2(whole[1], whole[0])
+                            delta = (delta + np.pi) % (2.0 * np.pi) - np.pi
+                            candidate[frame, elbow_idx] = shoulder + rotate(upper, delta)
+                            candidate[frame, wrist_idx] = shoulder + rotate(whole, delta)
+                            applied.add("wrist")
+
+    offsets = candidate - source
+    dt = 1.0 / max(fps, 1.0)
+    previous_input = np.zeros((17, 2), dtype=np.float32)
+    previous_derivative = np.zeros((17, 2), dtype=np.float32)
+    previous_filtered = np.zeros((17, 2), dtype=np.float32)
+    limited = np.zeros_like(offsets)
+    max_step = 0.05 * torso_length
+
+    # One Euro Filter: adapt the offset cutoff to its filtered derivative.
+    for frame, value in enumerate(offsets):
+        derivative = (value - previous_input) / dt
+        alpha_derivative = (2.0 * np.pi * dt) / (1.0 + 2.0 * np.pi * dt)
+        smooth_derivative = alpha_derivative * derivative + (1.0 - alpha_derivative) * previous_derivative
+        cutoff = 3.0 + 0.05 * np.linalg.norm(smooth_derivative, axis=1)
+        alpha = (2.0 * np.pi * cutoff * dt) / (1.0 + 2.0 * np.pi * cutoff * dt)
+        filtered = alpha[:, None] * value + (1.0 - alpha[:, None]) * previous_filtered
+        limited[frame] = filtered
+        previous_input = value
+        previous_derivative = smooth_derivative
+        previous_filtered = filtered
+
+    # Keep frames and joints with no violation exactly at the user's input
+    # coordinates. Project the remaining offsets onto the per-frame step limit
+    # from both directions so the return to zero is smooth as well.
+    allowed = np.linalg.norm(offsets, axis=2) > 1e-6
+    limited[~allowed] = 0.0
+    projection_passes = 0
+    for _ in range(2):
+        projection_passes += 1
+        previous = np.zeros((17, 2), dtype=np.float32)
+        for frame in range(len(limited)):
+            step = limited[frame] - previous
+            length = np.linalg.norm(step, axis=1)
+            scale = np.minimum(1.0, max_step / np.maximum(length, 1e-6))
+            limited[frame] = np.where(allowed[frame, :, None],
+                                      previous + step * scale[:, None], 0.0)
+            previous = limited[frame]
+        following = np.zeros((17, 2), dtype=np.float32)
+        for frame in range(len(limited) - 1, -1, -1):
+            step = limited[frame] - following
+            length = np.linalg.norm(step, axis=1)
+            scale = np.minimum(1.0, max_step / np.maximum(length, 1e-6))
+            limited[frame] = np.where(allowed[frame, :, None],
+                                      following + step * scale[:, None], 0.0)
+            following = limited[frame]
+        changes = np.diff(np.concatenate([np.zeros_like(limited[:1]), limited], axis=0), axis=0)
+        if np.max(np.linalg.norm(changes, axis=2)) <= max_step + 1e-5:
+            break
+
+    # Keep the clipped path even if a very brief correction cannot reach the
+    # requested target; never discard a joint's whole-video correction.
+    joint_groups = {
+        "depth": [11, 12, 13, 14],
+        "trunk": [5, 6],
+        "wrist": [7, 8, 9, 10],
+        "elbow": [9, 10],
+    }
+    applied = {
+        label for label in applied
+        if np.any(np.linalg.norm(limited[:, joint_groups[label]], axis=2) > 1e-6)
+    }
+
+    corrected = source.astype(np.float64) + limited.astype(np.float64)
+    return {
+        "keypoints": corrected.tolist(),
+        "confidence": np.round(scores, 3).tolist(),
+        "safe_depth_range_deg": [round(safe_depth_low, 2), round(safe_depth_high, 2)],
+        "reference_depth_targets_deg": {
+            "too_shallow": round(target_depth_center, 2),
+            "too_deep": round(target_depth_deep, 2),
+        },
+        "safe_trunk_delta_deg": round(safe_trunk, 2),
+        "safe_wrist_distance_norm": round(safe_wrist, 3),
+        "safe_elbow_deg": round(safe_elbow, 2),
+        "corrections_applied": sorted(applied),
+        "max_step_px": round(max_step, 3),
+        "limiter_projection_passes": projection_passes,
+        "method": "bilateral_selective_one_euro_pose_correction",
+    }
 
 def analyze_squat(
     keypoints: np.ndarray,
@@ -101,11 +384,26 @@ def analyze_squat(
 
     raw_left_flex = _knee_flexion_series(points, side="left")
     raw_right_flex = _knee_flexion_series(points, side="right")
+    reliable_flexion = np.isfinite(raw_left_flex).any() or np.isfinite(raw_right_flex).any()
+    if not reliable_flexion:
+        return _empty_result(
+            fps,
+            "No reliable hip, knee, and ankle keypoints were detected.",
+            frame_count=len(points),
+        )
     left_baseline = _standing_flexion_baseline(raw_left_flex, cfg)
     right_baseline = _standing_flexion_baseline(raw_right_flex, cfg)
     left_flex = _correct_by_standing_baseline(raw_left_flex, left_baseline)
     right_flex = _correct_by_standing_baseline(raw_right_flex, right_baseline)
-    flexion = np.nanmean(np.stack([left_flex, right_flex]), axis=0)
+    flexions = np.stack([left_flex, right_flex])
+    valid_flexions = np.isfinite(flexions)
+    flexion_counts = valid_flexions.sum(axis=0)
+    flexion = np.divide(
+        np.where(valid_flexions, flexions, 0.0).sum(axis=0),
+        flexion_counts,
+        out=np.full(len(points), np.nan, dtype=np.float32),
+        where=flexion_counts > 0,
+    )
     flexion = _smooth_series(flexion, _window_frames(cfg.smooth_window_sec, fps))
 
     reps = _segment_repetitions(flexion, fps, cfg)
@@ -145,7 +443,7 @@ def analyze_squat(
                 "left": _round(left_baseline),
                 "right": _round(right_baseline),
             },
-            "cf_near_side": _normalize_side(cfg.cf_near_side),
+            "body_sides_evaluated": ["left", "right"],
             "low_confidence_policy": {
                 "threshold": _round(cfg.keypoint_conf),
                 "po_score": "includes interpolated low-confidence bottom-window frames",
@@ -180,8 +478,8 @@ def analyze_video(
     device: str | None = None,
     pose_conf: float = 0.35,
     keypoint_conf: float = 0.30,
-    near_side: str = "left",
     config: SquatAssessmentConfig | None = None,
+    include_corrected_pose: bool = False,
 ) -> dict[str, Any]:
     """
     Run YOLO pose on a video, then analyze the extracted skeleton with PO/CF/FV.
@@ -198,12 +496,15 @@ def analyze_video(
     )
     cfg = config or SquatAssessmentConfig(
         keypoint_conf=keypoint_conf,
-        cf_near_side=near_side,
     )
     result = analyze_squat(keypoints, scores, fps=fps, config=cfg)
     result["metadata"]["video_path"] = str(Path(video_path))
     result["metadata"]["pose_model_path"] = str(Path(pose_model_path))
     result["metadata"]["source_frame_count"] = int(frame_count)
+    if include_corrected_pose:
+        result["corrected_pose"] = correct_squat_pose_from_user(
+            keypoints, scores, assessment=result, config=cfg
+        )
     return result
 
 
@@ -213,6 +514,7 @@ def extract_video_keypoints(
     device: str | None = None,
     pose_conf: float = 0.35,
     keypoint_conf: float = 0.30,
+    max_frames: int | None = None,
 ) -> tuple[np.ndarray, np.ndarray, float, int]:
     """Extract center-person COCO-17 keypoints from a video with Ultralytics YOLO."""
     os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
@@ -232,6 +534,8 @@ def extract_video_keypoints(
         raise FileNotFoundError(f"Video not found: {video_path}")
     if not pose_model_path.exists():
         raise FileNotFoundError(f"Pose model not found: {pose_model_path}")
+    if max_frames is not None and max_frames <= 0:
+        raise ValueError("max_frames must be positive")
 
     if device is None:
         device = _default_device()
@@ -257,6 +561,8 @@ def extract_video_keypoints(
     frame_count = 0
     try:
         while True:
+            if max_frames is not None and frame_count >= max_frames:
+                break
             ok, frame = cap.read()
             if not ok:
                 break
@@ -500,7 +806,10 @@ def _standing_flexion_baseline(
     head = flexion[:n]
     if np.isfinite(head).any():
         return float(np.nanmedian(head))
-    return float(np.nanpercentile(flexion, 15))
+    finite_flexion = flexion[np.isfinite(flexion)]
+    if len(finite_flexion) == 0:
+        return 0.0
+    return float(np.percentile(finite_flexion, 15))
 
 
 def _find_local_maxima(values: np.ndarray, min_gap: int, min_prominence: float) -> list[int]:
@@ -548,6 +857,7 @@ def _standing_baselines(
         "hip_width": _safe_nanmedian(hip_width),
         "knee_ankle_ratio": _safe_ratio(_safe_nanmedian(knee_width), _safe_nanmedian(ankle_width)),
         "trunk_angle": _safe_nanmedian(_trunk_angle_series(standing_points)),
+        "trunk_signed_angle": _safe_nanmedian(_signed_trunk_angle_series(standing_points)),
     }
 
 
@@ -563,7 +873,7 @@ def _evaluate_po(
     s = scores[bottom_window] if scores is not None else np.ones((len(left_flex[bottom_window]), 17), dtype=np.float32)
     left_depth = _safe_nanmedian(left_flex[bottom_window])
     right_depth = _safe_nanmedian(right_flex[bottom_window])
-    depth = float(np.nanmean([left_depth, right_depth]))
+    depth = float(np.mean([left_depth, right_depth]))
     asymmetry = abs(left_depth - right_depth)
 
     left_valid = _component_confidence_mask(
@@ -581,14 +891,44 @@ def _evaluate_po(
     depth_excluding_low_conf = _mean_available(
         [left_depth_excluding_low_conf, right_depth_excluding_low_conf]
     )
-
     depth_class, depth_note = _po_depth_classification(depth, cfg)
+    left_depth_class, left_depth_note = _po_depth_classification(left_depth, cfg)
+    right_depth_class, right_depth_note = _po_depth_classification(right_depth, cfg)
+    side_classes = {left_depth_class, right_depth_class}
+    if side_classes != {"target"}:
+        if "too_shallow" in side_classes and "too_deep" not in side_classes:
+            depth_class, depth_note = "too_shallow", "one or both legs are below target depth"
+        elif "too_deep" in side_classes and "too_shallow" not in side_classes:
+            depth_class, depth_note = "too_deep", "one or both legs exceed target depth"
+        elif "too_shallow" in side_classes and "too_deep" in side_classes:
+            shallow_error = max(cfg.min_depth_deg - left_depth, cfg.min_depth_deg - right_depth, 0.0)
+            deep_error = max(
+                left_depth - cfg.max_target_depth_deg,
+                right_depth - cfg.max_target_depth_deg,
+                0.0,
+            )
+            depth_class = "too_shallow" if shallow_error >= deep_error else "too_deep"
+            depth_note = "left and right legs fall on opposite sides of the target range"
+    reliable_side_depths = [
+        value for value in (left_depth_excluding_low_conf, right_depth_excluding_low_conf)
+        if value is not None
+    ]
     if depth_excluding_low_conf is None:
         depth_class_excluding_low_conf = None
     else:
-        depth_class_excluding_low_conf, _ = _po_depth_classification(depth_excluding_low_conf, cfg)
+        reliable_classes = [_po_depth_classification(value, cfg)[0] for value in reliable_side_depths]
+        if all(label == "target" for label in reliable_classes):
+            depth_class_excluding_low_conf = "target"
+        elif "too_shallow" in reliable_classes:
+            depth_class_excluding_low_conf = "too_shallow"
+        else:
+            depth_class_excluding_low_conf = "too_deep"
 
     notes = [depth_note]
+    if left_depth_class != "target":
+        notes.append(f"left leg: {left_depth_note}")
+    if right_depth_class != "target":
+        notes.append(f"right leg: {right_depth_note}")
     if cfg.enable_lr_asymmetry_check and asymmetry > cfg.lr_asymmetry_deg:
         notes.append("left/right knee flexion is asymmetric")
 
@@ -604,6 +944,8 @@ def _evaluate_po(
     return {
         "left_bottom_median_flexion_deg": _round(left_depth),
         "right_bottom_median_flexion_deg": _round(right_depth),
+        "left_classification": left_depth_class,
+        "right_classification": right_depth_class,
         "average_depth_deg": _round(depth),
         "left_bottom_median_flexion_excluding_low_confidence_deg": _round_or_none(left_depth_excluding_low_conf),
         "right_bottom_median_flexion_excluding_low_confidence_deg": _round_or_none(right_depth_excluding_low_conf),
@@ -612,11 +954,17 @@ def _evaluate_po(
         "asymmetry_check_enabled": bool(cfg.enable_lr_asymmetry_check),
         "classification": depth_class,
         "classification_excluding_low_confidence_frames": depth_class_excluding_low_conf,
-        "score": _round(_po_depth_score(depth, cfg)),
-        "score_including_low_confidence_frames": _round(_po_depth_score(depth, cfg)),
+        "score": _round(float(np.mean([
+            _po_depth_score(left_depth, cfg), _po_depth_score(right_depth, cfg)
+        ]))),
+        "score_including_low_confidence_frames": _round(float(np.mean([
+            _po_depth_score(left_depth, cfg), _po_depth_score(right_depth, cfg)
+        ]))),
         "score_excluding_low_confidence_frames": (
-            _round_or_none(_po_depth_score(depth_excluding_low_conf, cfg))
-            if depth_excluding_low_conf is not None
+            _round_or_none(float(np.mean([
+                _po_depth_score(value, cfg) for value in reliable_side_depths
+            ])))
+            if reliable_side_depths
             else None
         ),
         "low_confidence_frame_ratio": {
@@ -640,31 +988,15 @@ def _evaluate_cf(
     p = points[sl]
     s = scores[sl] if scores is not None else np.ones((len(p), 17), dtype=np.float32)
     shoulder_width = max(float(baselines["shoulder_width"]), 1.0)
-    near_side = _normalize_side(cfg.cf_near_side)
-    shoulder_idx, elbow_idx, wrist_idx = _side_joint_indices(near_side)
-
-    trunk_delta = np.abs(_trunk_angle_series(p) - baselines["trunk_angle"])
+    signed_trunk = _signed_trunk_angle_series(p)
+    trunk_delta = np.abs(
+        (signed_trunk - baselines["trunk_signed_angle"] + 180.0) % 360.0 - 180.0
+    )
     trunk_frames = trunk_delta > cfg.trunk_tilt_limit_deg
     trunk_scores = _upper_limit_score(
         trunk_delta,
         cfg.trunk_tilt_limit_deg,
         cfg.trunk_tilt_penalty_per_deg,
-    )
-
-    arm_level = np.abs(p[:, wrist_idx, 1] - p[:, shoulder_idx, 1]) / shoulder_width
-    arm_level_frames = arm_level > cfg.wrist_shoulder_level_limit
-    arm_level_scores = _upper_limit_score(
-        arm_level,
-        cfg.wrist_shoulder_level_limit,
-        cfg.arm_level_penalty_per_norm,
-    )
-
-    elbow_angle = _angle(p[:, shoulder_idx], p[:, elbow_idx], p[:, wrist_idx])
-    elbow_frames = elbow_angle < cfg.elbow_extension_min_deg
-    elbow_scores = _lower_limit_score(
-        elbow_angle,
-        cfg.elbow_extension_min_deg,
-        cfg.elbow_penalty_per_deg,
     )
 
     trunk_valid = _component_confidence_mask(
@@ -677,25 +1009,61 @@ def _evaluate_cf(
         ],
         cfg.keypoint_conf,
     )
-    arm_valid = _component_confidence_mask(s, [shoulder_idx, wrist_idx], cfg.keypoint_conf)
-    elbow_valid = _component_confidence_mask(s, [shoulder_idx, elbow_idx, wrist_idx], cfg.keypoint_conf)
-
     component_scores = {
         "trunk_forward_tilt": _round(_nanmean_score(trunk_scores)),
-        f"{near_side}_arm_level": _round(_nanmean_score(arm_level_scores)),
-        f"{near_side}_elbow_extension": _round(_nanmean_score(elbow_scores)),
     }
     component_scores_excluding_low_confidence = {
         "trunk_forward_tilt": _round_or_none(_nanmean_score(trunk_scores, trunk_valid)),
-        f"{near_side}_arm_level": _round_or_none(_nanmean_score(arm_level_scores, arm_valid)),
-        f"{near_side}_elbow_extension": _round_or_none(_nanmean_score(elbow_scores, elbow_valid)),
     }
-
     violation_checks = {
         "trunk forward tilt exceeds side-view tolerance": trunk_frames,
-        f"{near_side} wrist is not held near shoulder level": arm_level_frames,
-        f"{near_side} elbow is not extended": elbow_frames,
     }
+    confidence_issues = {"trunk keypoints": ~trunk_valid}
+    low_confidence_ratios = {
+        "trunk_forward_tilt": _round(float(np.mean(~trunk_valid))) if len(trunk_valid) else 0.0,
+    }
+    metrics = {"max_trunk_delta_deg": _round(float(np.nanmax(trunk_delta)))}
+
+    for side in ("left", "right"):
+        shoulder_idx, elbow_idx, wrist_idx = _side_joint_indices(side)
+        arm_level = np.abs(p[:, wrist_idx, 1] - p[:, shoulder_idx, 1]) / shoulder_width
+        arm_level_frames = arm_level > cfg.wrist_shoulder_level_limit
+        arm_level_scores = _upper_limit_score(
+            arm_level, cfg.wrist_shoulder_level_limit, cfg.arm_level_penalty_per_norm
+        )
+        elbow_angle = _angle(p[:, shoulder_idx], p[:, elbow_idx], p[:, wrist_idx])
+        elbow_frames = elbow_angle < cfg.elbow_extension_min_deg
+        elbow_scores = _lower_limit_score(
+            elbow_angle, cfg.elbow_extension_min_deg, cfg.elbow_penalty_per_deg
+        )
+        arm_valid = _component_confidence_mask(
+            s, [shoulder_idx, wrist_idx], cfg.keypoint_conf
+        )
+        elbow_valid = _component_confidence_mask(
+            s, [shoulder_idx, elbow_idx, wrist_idx], cfg.keypoint_conf
+        )
+        component_scores[f"{side}_arm_level"] = _round(_nanmean_score(arm_level_scores))
+        component_scores[f"{side}_elbow_extension"] = _round(_nanmean_score(elbow_scores))
+        component_scores_excluding_low_confidence[f"{side}_arm_level"] = _round_or_none(
+            _nanmean_score(arm_level_scores, arm_valid)
+        )
+        component_scores_excluding_low_confidence[f"{side}_elbow_extension"] = _round_or_none(
+            _nanmean_score(elbow_scores, elbow_valid)
+        )
+        violation_checks[f"{side} wrist is not held near shoulder level"] = arm_level_frames
+        violation_checks[f"{side} elbow is not extended"] = elbow_frames
+        confidence_issues[f"{side} arm keypoints"] = ~arm_valid
+        confidence_issues[f"{side} elbow keypoints"] = ~elbow_valid
+        low_confidence_ratios[f"{side}_arm_level"] = (
+            _round(float(np.mean(~arm_valid))) if len(arm_valid) else 0.0
+        )
+        low_confidence_ratios[f"{side}_elbow_extension"] = (
+            _round(float(np.mean(~elbow_valid))) if len(elbow_valid) else 0.0
+        )
+        metrics[f"max_{side}_wrist_shoulder_distance_norm"] = _round(
+            float(np.nanmax(arm_level))
+        )
+        metrics[f"min_{side}_elbow_deg"] = _round(float(np.nanmin(elbow_angle)))
 
     violations = []
     for label, frames in violation_checks.items():
@@ -704,15 +1072,7 @@ def _evaluate_cf(
             ratio = float(np.mean(frames)) if len(frames) else 0.0
             violations.append(f"{label} for {_round(duration)} sec ({_round(ratio * 100)}% of rep)")
 
-    camera_issues = _camera_issue_notes(
-        {
-            "trunk keypoints": ~trunk_valid,
-            f"{near_side} arm keypoints": ~arm_valid,
-            f"{near_side} elbow keypoints": ~elbow_valid,
-        },
-        fps,
-        cfg,
-    )
+    camera_issues = _camera_issue_notes(confidence_issues, fps, cfg)
 
     return {
         "score": _round(float(np.mean(list(component_scores.values())))),
@@ -725,23 +1085,13 @@ def _evaluate_cf(
         "reliable_components": list(component_scores.keys()),
         "disabled_components": {
             "knee_valgus": "disabled for single side-view camera",
-            "wrist_height_asymmetry": "disabled for single side-view camera",
             "stance_width_unstable": "disabled for single side-view camera",
-            "far_side_arm_and_elbow": "disabled to avoid occlusion penalty",
         },
-        "near_side": near_side,
+        "body_sides": ["left", "right"],
         "violations": violations,
         "camera_issues": camera_issues,
-        "low_confidence_frame_ratio": {
-            "trunk_forward_tilt": _round(float(np.mean(~trunk_valid))) if len(trunk_valid) else 0.0,
-            f"{near_side}_arm_level": _round(float(np.mean(~arm_valid))) if len(arm_valid) else 0.0,
-            f"{near_side}_elbow_extension": _round(float(np.mean(~elbow_valid))) if len(elbow_valid) else 0.0,
-        },
-        "metrics": {
-            "max_trunk_delta_deg": _round(float(np.nanmax(trunk_delta))),
-            f"max_{near_side}_wrist_shoulder_distance_norm": _round(float(np.nanmax(arm_level))),
-            f"min_{near_side}_elbow_deg": _round(float(np.nanmin(elbow_angle))),
-        },
+        "low_confidence_frame_ratio": low_confidence_ratios,
+        "metrics": metrics,
     }
 
 
@@ -936,13 +1286,10 @@ def _format_rep_indices(indices: list[int]) -> str:
     return f"{label} {', '.join(str(index) for index in indices)}"
 
 
-def _normalize_side(side: str) -> str:
-    side = str(side).strip().lower()
-    return side if side in {"left", "right"} else "left"
-
-
 def _side_joint_indices(side: str) -> tuple[int, int, int]:
-    side = _normalize_side(side)
+    side = str(side).strip().lower()
+    if side not in {"left", "right"}:
+        raise ValueError("side must be 'left' or 'right'")
     if side == "right":
         return COCO["right_shoulder"], COCO["right_elbow"], COCO["right_wrist"]
     return COCO["left_shoulder"], COCO["left_elbow"], COCO["left_wrist"]
@@ -1033,6 +1380,13 @@ def _trunk_angle_series(points: np.ndarray) -> np.ndarray:
     denom = np.where(denom <= 1e-6, np.nan, denom)
     cosine = np.sum(trunk * vertical, axis=1) / denom
     return np.degrees(np.arccos(np.clip(cosine, -1.0, 1.0)))
+
+
+def _signed_trunk_angle_series(points: np.ndarray) -> np.ndarray:
+    shoulder_center = (points[:, COCO["left_shoulder"]] + points[:, COCO["right_shoulder"]]) / 2.0
+    hip_center = (points[:, COCO["left_hip"]] + points[:, COCO["right_hip"]]) / 2.0
+    trunk = shoulder_center - hip_center
+    return np.degrees(np.arctan2(trunk[:, 0], -trunk[:, 1]))
 
 
 def _bell_score(value: float, obj: float, delta: float, exponent: float) -> float:
@@ -1136,11 +1490,11 @@ def _round_or_none(value: float | None, digits: int = 3) -> float | None:
     return round(float(value), digits)
 
 
-def _empty_result(fps: float, reason: str) -> dict[str, Any]:
+def _empty_result(fps: float, reason: str, frame_count: int = 0) -> dict[str, Any]:
     return {
         "metadata": {
             "fps": _round(fps),
-            "frame_count": 0,
+            "frame_count": int(frame_count),
             "keypoint_layout": "coco17",
             "method": "2D proxy PO/CF/FV based on spec.docx",
             "warning": reason,
@@ -1191,31 +1545,50 @@ def _main() -> None:
     parser.add_argument(
         "input",
         nargs="?",
-        default="skeleton_data.pkl",
+        default=None,
         help="Video path such as squat.mp4, or a skeleton PKL such as skeleton_data.pkl.",
+    )
+    parser.add_argument(
+        "--corrected-pose",
+        action="store_true",
+        help="Also output the user-coordinate-based corrected COCO-17 stick figure.",
     )
     parser.add_argument("--video-name", default=None)
     parser.add_argument("--pose-model", default="yolo26x-pose.pt")
     parser.add_argument("--device", default=None, help="cpu, cuda, or leave empty for auto.")
     parser.add_argument("--pose-conf", type=float, default=0.35)
     parser.add_argument("--keypoint-conf", type=float, default=0.30)
-    parser.add_argument("--near-side", choices=["left", "right"], default="left")
     parser.add_argument("--fps", type=float, default=30.0)
     parser.add_argument("--indent", type=int, default=2)
     args = parser.parse_args()
 
+    if args.input is None:
+        parser.error(
+            "Provide a video or PKL path. For the website, run backend/server.py; "
+            "this script does not need skeleton_data.pkl to generate the corrected pose."
+        )
+
     input_path = Path(args.input)
+    if not input_path.exists():
+        parser.error(f"Input file not found: {input_path}")
     if input_path.suffix.lower() in {".pkl", ".pickle"}:
         annotation = _load_annotation(input_path, args.video_name)
+        cfg = SquatAssessmentConfig(
+            keypoint_conf=args.keypoint_conf,
+        )
         result = analyze_squat(
             annotation["keypoint"],
             annotation.get("keypoint_score"),
             fps=args.fps,
-            config=SquatAssessmentConfig(
-                keypoint_conf=args.keypoint_conf,
-                cf_near_side=args.near_side,
-            ),
+            config=cfg,
         )
+        if args.corrected_pose:
+            result["corrected_pose"] = correct_squat_pose_from_user(
+                annotation["keypoint"],
+                annotation.get("keypoint_score"),
+                assessment=result,
+                config=cfg,
+            )
     else:
         result = analyze_video(
             input_path,
@@ -1223,7 +1596,7 @@ def _main() -> None:
             device=args.device,
             pose_conf=args.pose_conf,
             keypoint_conf=args.keypoint_conf,
-            near_side=args.near_side,
+            include_corrected_pose=args.corrected_pose,
         )
 
     print(json.dumps(result, ensure_ascii=False, indent=args.indent))

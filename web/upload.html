@@ -430,6 +430,54 @@
 
           </div>
 
+          <!-- 原始動作與演算法校正後的雙骨架影片 -->
+          <section class="pose-comparison-section" aria-labelledby="pose_comparison_title">
+            <div class="pose-comparison-header">
+              <p class="advice-kicker">MOVEMENT COMPARISON</p>
+              <h3 id="pose_comparison_title">火柴人動作矯正影片</h3>
+              <p>同步觀看上傳影片偵測出的動作，以及演算法矯正後的姿勢。</p>
+            </div>
+
+            <div class="pose-stage">
+              <div class="pose-stage-card user-stage">
+                <div class="pose-stage-header">
+                  <div>
+                    <span class="pose-stage-kicker">YOUR MOVEMENT</span>
+                    <h2>你的動作火柴人</h2>
+                  </div>
+                  <span class="pose-stage-badge" id="pose_camera_badge">等待分析</span>
+                </div>
+                <div class="stick-figure-frame user-figure-frame">
+                  <canvas id="pose_user_canvas" role="img" aria-label="上傳影片偵測出的動作火柴人"></canvas>
+                  <span class="stick-figure-empty" id="pose_user_empty">等待影片分析</span>
+                </div>
+                <p class="pose-stage-caption" id="pose_user_caption">顯示上傳影片偵測出的原始動作骨架。</p>
+              </div>
+
+              <div class="pose-stage-card reference-stage">
+                <div class="pose-stage-header">
+                  <div>
+                    <span class="pose-stage-kicker">CORRECTED MOVEMENT</span>
+                    <h2>校正姿勢火柴人</h2>
+                  </div>
+                  <span class="pose-stage-badge guide-badge" id="pose_analysis_badge">等待校正</span>
+                </div>
+                <div class="stick-figure-frame analysis-figure-frame">
+                  <canvas id="pose_analysis_canvas" role="img" aria-label="以使用者座標校正後的動作火柴人"></canvas>
+                  <span class="stick-figure-empty" id="pose_analysis_empty">等待使用者姿勢校正</span>
+                  <span class="reference-phase" id="pose_analysis_phase" hidden>分析中</span>
+                </div>
+                <p class="pose-stage-caption" id="pose_analysis_caption">只調整演算法判定違規的項目，其餘關節維持原始座標。</p>
+              </div>
+            </div>
+
+            <div class="reference-controls pose-playback-controls">
+              <button id="pose_animation_toggle" type="button" aria-pressed="false" disabled>暫停重播</button>
+              <span id="pose_playback_status">分析完成後，兩個火柴人會同步重播原始與校正動作。</span>
+              <button class="pose-reupload-button" id="pose_upload_again" type="button">重新上傳</button>
+            </div>
+          </section>
+
           <!-- 動作分析與改善建議 -->
           <div class="advice-section">
 
@@ -621,6 +669,7 @@
     </main>
 
 
+    <script src="pose_visualizer.js"></script>
     <script src="index.js"></script>
 
   </body>

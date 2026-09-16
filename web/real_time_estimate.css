@@ -95,22 +95,135 @@
 }
 
 #real_time_estimate_video {
-  display: none;
   width: 100%;
-  min-height: 320px;
-  max-height: 520px;
-  aspect-ratio: 16 / 9;
-  background: #111111;
-  border-radius: 18px;
-  object-fit: contain;
-}
-
-.real_time_estimate-background.camera-active #real_time_estimate_video {
+  height: 100%;
   display: block;
+  background: #111111;
+  object-fit: contain;
 }
 
 .real_time_estimate-background.camera-active .all-middle-real_time_estimate-image {
   display: none;
+}
+
+.pose-stage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 8px;
+}
+
+.pose-stage-card {
+  min-width: 0;
+  padding: 19px;
+  background: #faf7f3;
+  border: 1px solid #e8dfd6;
+  border-radius: 18px;
+}
+
+.pose-stage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.pose-stage-kicker {
+  color: #9d8d80;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+}
+
+.pose-stage-header h2 {
+  margin: 5px 0 0;
+  color: var(--text-main);
+  font-size: 19px;
+}
+
+.pose-stage-badge {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  color: #785e51;
+  background: #eee5dc;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.guide-badge {
+  color: #5f765c;
+  background: #e9efe7;
+}
+
+.camera-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 22px;
+  color: #f8f4ee;
+  text-align: center;
+  background: radial-gradient(circle at center, #48544d, #202924);
+}
+
+.camera-placeholder img {
+  width: 38px;
+  filter: brightness(0) invert(1);
+}
+
+.camera-placeholder span {
+  max-width: 280px;
+  color: #d3ded4;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.camera-active .camera-placeholder {
+  display: none;
+}
+
+.reference-phase {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 7px 12px;
+  color: #476348;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reference-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 13px;
+  color: var(--text-second);
+  font-size: 13px;
+}
+
+.reference-controls button {
+  padding: 8px 13px;
+  color: #fff;
+  background: #799176;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.pose-stage-caption {
+  margin: 12px 0 0;
+  color: var(--text-second);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .real_time_estimate-live-status {
@@ -1099,4 +1212,125 @@
 
   font-size: 12px;
   transform: translateY(-2px);
+}
+
+.stick-figure-frame {
+  position: relative;
+  height: clamp(280px, 32vw, 420px);
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #eff1e9, #e3e9df);
+  border-radius: 14px;
+}
+
+.user-figure-frame {
+  background: radial-gradient(circle at 50% 35%, #eff0ed, #e5e9e6);
+}
+
+.stick-figure-frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stick-figure-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  color: #6b7770;
+  font-size: 14px;
+  text-align: center;
+}
+
+.stick-figure-empty[hidden],
+.reference-phase[hidden] {
+  display: none;
+}
+
+.pose-playback-controls {
+  margin: 8px 0 18px;
+}
+
+.pose-playback-controls button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.live-camera-preview {
+  position: relative;
+  width: min(380px, 100%);
+  height: 214px;
+  overflow: hidden;
+  background: #1c2520;
+  border-radius: 14px;
+}
+
+.live-camera-preview .camera-placeholder {
+  gap: 7px;
+}
+
+.live-camera-preview .camera-placeholder img {
+  width: 25px;
+}
+
+.live-camera-preview .camera-placeholder strong {
+  font-size: 13px;
+}
+
+.live-camera-preview .camera-placeholder span {
+  font-size: 11px;
+}
+
+@media (max-width: 900px) {
+  .pose-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .stick-figure-frame {
+    height: min(72vw, 420px);
+    min-height: 260px;
+  }
+}
+
+@media (max-width: 600px) {
+  .real_time_estimate-main {
+    width: 94%;
+    padding-top: 45px;
+  }
+
+  .real_time_estimate-heading h1 {
+    font-size: 34px;
+  }
+
+  .real_time_estimate-description {
+    font-size: 15px;
+  }
+
+  .real_time_estimate-background {
+    padding: 16px;
+  }
+
+  .pose-stage-card {
+    padding: 12px;
+  }
+
+  .camera-chooser,
+  .model-selector {
+    grid-template-columns: 1fr;
+  }
+
+  .camera-options,
+  .model-options,
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .real_time_estimate-page .all-middle-real_time_estimate-image {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    gap: 18px;
+    padding: 25px;
+  }
 }
