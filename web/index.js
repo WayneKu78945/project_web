@@ -21,6 +21,7 @@ const maxTime = 90;
 const uploadPanel = document.getElementById("upload_panel");
 const uploadLoadingFilename = document.getElementById("upload_loading_filename");
 const uploadAgain = document.getElementById("upload_again");
+const poseUploadAgain = document.getElementById("pose_upload_again");
 const adviceList = document.getElementById("advice_list");
 
 const resultFields = {
@@ -300,15 +301,26 @@ function renderResult(data, file, duration) {
   renderAdvice(data.assessment);
 
   setUploadState("result");
+  window.poseVisualizer?.setAnimation(
+    data.pose_animation,
+    data.corrected_pose,
+    data.assessment
+  );
 }
 
-if (uploadAgain && videoUpload) {
-  uploadAgain.addEventListener("click", function () {
-    videoUpload.value = "";
-    setUploadState("idle");
-    videoUpload.click();
-  });
+function chooseAnotherUpload() {
+  if (!videoUpload) {
+    return;
+  }
+
+  videoUpload.value = "";
+  setUploadState("idle");
+  videoUpload.click();
 }
+
+[uploadAgain, poseUploadAgain].forEach(function (button) {
+  button?.addEventListener("click", chooseAnotherUpload);
+});
 
 if (videoUpload) {
   videoUpload.addEventListener("change", function () {
