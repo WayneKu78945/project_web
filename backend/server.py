@@ -43,11 +43,16 @@ def _save_request_video(allowed_extensions=None):
 
 def _predict_saved_video(save_path, save_name, success_message, failure_message):
     model_size = request.form.get("model_size", "large")
+    temporary_paths = {save_path}
+    if save_path.suffix.lower() != ".mp4":
+        # ffmpeg may leave a partial output even when conversion fails.
+        temporary_paths.add(save_path.with_suffix(".mp4"))
 
     try:
         from motion_inference import predict_video_score
 
         prediction_path = _convert_to_mp4_if_needed(save_path)
+        temporary_paths.add(prediction_path)
         prediction = predict_video_score(prediction_path, model_size=model_size)
     except Exception as exc:
         return jsonify(
@@ -57,6 +62,16 @@ def _predict_saved_video(save_path, save_name, success_message, failure_message)
                 "error": str(exc),
             }
         ), 500
+    finally:
+        for temporary_path in temporary_paths:
+            try:
+                temporary_path.unlink(missing_ok=True)
+            except OSError as exc:
+                app.logger.warning(
+                    "Unable to delete temporary video %s: %s",
+                    temporary_path,
+                    exc,
+                )
 
     return jsonify(
         {
