@@ -415,3 +415,33 @@ function revealOnScroll() {
 window.addEventListener("scroll", revealOnScroll);
 revealOnScroll();
 
+
+/* =========================
+   手機版
+========================= */
+
+const menuToggle = document.querySelector(".menu-toggle");
+const navLinks = document.querySelector(".nav_links");
+
+if (menuToggle && navLinks) {
+
+  menuToggle.addEventListener("click", function () {
+
+    menuToggle.classList.toggle("active");
+    navLinks.classList.toggle("open");
+
+    const isOpen = navLinks.classList.contains("open");
+
+    menuToggle.setAttribute(
+      "aria-expanded",
+      isOpen
+    );
+
+    menuToggle.setAttribute(
+      "aria-label",
+      isOpen ? "關閉選單" : "開啟選單"
+    );
+
+  });
+
+}

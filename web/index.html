@@ -41,6 +41,19 @@
           <span>深蹲姿勢辨識系統</span>
         </a>
 
+        <!-- 手機版選單按鈕 -->
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="開啟選單"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+
         <!-- 右側選單 -->
         <div class="nav_links">
 
@@ -116,149 +129,75 @@
           aria-label="姿勢分析系統介面示意圖"
         >
 
-          <!-- 主要 Dashboard -->
-          <div class="dashboard-shell">
+          <div class="preview-label">
+            
 
-            <!-- Dashboard 標題 -->
-            <div class="dashboard-header">
-
-              <div>
-                <span class="dashboard-kicker">
-                  即時分析
-                </span>
-
-                <h2>
-                  本次訓練結果
-                </h2>
-              </div>
-
-              <span class="status-badge">
-                <i></i>
-                分析完成
-              </span>
-
-            </div>
-
-
-            <!-- Dashboard 內容 -->
-            <div class="dashboard-content">
-
-              <!-- 姿勢分數 -->
-              <section class="score-summary">
-
-                <div class="score-ring">
-                  <span>92</span>
-                  <small>分</small>
-                </div>
-
-                <div class="score-text">
-
-                  <p>
-                    姿勢總分
-                  </p>
-
-                  <strong>
-                    整體動作表現良好
-                  </strong>
-
-                  <span>
-                    深蹲深度穩定，背部可再挺直一些。
-                  </span>
-
-                </div>
-
-              </section>
-
-
-              <!-- 角度及次數資訊 -->
-              <div class="metric-grid">
-
-                <div class="metric-item">
-                  <span>深蹲次數</span>
-
-                  <strong>
-                    12
-                    <small>次</small>
-                  </strong>
-                </div>
-
-                <div class="metric-item">
-                  <span>膝蓋角度</span>
-
-                  <strong>
-                    87
-                    <small>°</small>
-                  </strong>
-                </div>
-
-                <div class="metric-item">
-                  <span>髖部角度</span>
-
-                  <strong>
-                    73
-                    <small>°</small>
-                  </strong>
-                </div>
-
-                <div class="metric-item">
-                  <span>背部角度</span>
-
-                  <strong>
-                    12
-                    <small>°</small>
-                  </strong>
-                </div>
-
-              </div>
-
-
-              <!-- 動作品質 -->
-              <div class="analysis-detail">
-
-                <div class="analysis-title">
-
-                  <span>
-                    動作品質
-                  </span>
-
-                  <strong>
-                    92%
-                  </strong>
-
-                </div>
-
-                <div class="progress-track">
-                  <div class="progress-value"></div>
-                </div>
-
-                <div class="analysis-scale">
-                  <span>需改善</span>
-                  <span>穩定</span>
-                  <span>優良</span>
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-
-
-        
-          <!-- 右上角小卡片 -->
-          <div class="floating-stat floating-stat-right">
-
-            <span>
-              本週訓練
+            <span class="preview-label-text">
+              分析結果預覽
             </span>
 
-            <strong>
-              12 次
-            </strong>
+            <span class="preview-label-demo">
+              DEMO
+            </span>
+          </div>
 
-            <small>
-              較上週增加 3 次
-            </small>
+          <div class="result-preview">
+
+            <div class="preview-info-grid">
+
+              <div class="preview-info-card">
+                <span>檔案大小</span>
+                <strong>52.1 MB</strong>
+              </div>
+
+              <div class="preview-info-card">
+                <span>影片長度</span>
+                <strong>0:24</strong>
+              </div>
+
+              <div class="preview-info-card">
+                <span>信心值</span>
+                <strong>95.2%</strong>
+              </div>
+
+              <div class="preview-info-card">
+                <span>處理幀數</span>
+                <strong>713</strong>
+              </div>
+
+              <div class="preview-info-card">
+                <span>使用模型</span>
+                <strong>large</strong>
+              </div>
+
+            </div>
+
+
+            <!-- 姿勢分類機率 -->
+            <div class="preview-probability">
+
+              <h3>姿勢分類機率</h3>
+
+              <div class="preview-probability-grid">
+
+                <div>
+                  <span>low</span>
+                  <strong>1.0%</strong>
+                </div>
+
+                <div>
+                  <span>mid</span>
+                  <strong>3.8%</strong>
+                </div>
+
+                <div>
+                  <span>high</span>
+                  <strong>95.2%</strong>
+                </div>
+
+              </div>
+
+            </div>
 
           </div>
 

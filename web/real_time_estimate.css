@@ -1334,3 +1334,569 @@
     padding: 25px;
   }
 }
+
+
+
+
+/* ===================================
+   線上即時評分系統－手機版
+=================================== */
+
+@media (max-width: 767px) {
+
+  /* =========================
+     防止左右滑動
+  ========================= */
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .real_time_estimate-main {
+    width: 100%;
+    max-width: 100%;
+
+    margin: 0;
+    padding: 50px 24px 75px;
+
+    box-sizing: border-box;
+  }
+
+
+  /* =========================
+     頁面標題
+  ========================= */
+
+  .real_time_estimate-heading {
+    width: 100%;
+    max-width: 100%;
+
+    margin-bottom: 34px;
+
+    text-align: center;
+  }
+
+  .real_time_estimate-label {
+    margin-bottom: 16px;
+
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+
+  .real_time_estimate-heading h1 {
+    font-size: 30px;
+    line-height: 1.3;
+
+    white-space: normal;
+  }
+
+  .real_time_estimate-description {
+    width: 100%;
+    max-width: 340px;
+
+    margin: 20px auto 0;
+
+    font-size: 15px;
+    line-height: 1.8;
+
+    text-align: center;
+  }
+
+
+  /* =========================
+     主卡片
+  ========================= */
+
+  .real_time_estimate-background {
+    width: 100%;
+    max-width: 100%;
+
+    min-height: auto;
+
+    padding: 16px;
+
+    box-sizing: border-box;
+
+    border-radius: 18px;
+  }
+
+
+  /* =========================
+     雙火柴人
+  ========================= */
+
+  .pose-stage {
+    width: 100%;
+
+    grid-template-columns: 1fr;
+
+    gap: 14px;
+
+    margin-bottom: 10px;
+  }
+
+  .pose-stage-card {
+    width: 100%;
+    min-width: 0;
+
+    padding: 12px;
+
+    box-sizing: border-box;
+
+    border-radius: 14px;
+  }
+
+  .pose-stage-header {
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 8px;
+  }
+
+  .pose-stage-header h2 {
+    font-size: 17px;
+  }
+
+  .stick-figure-frame {
+    width: 100%;
+
+    height: auto;
+    min-height: 250px;
+
+    aspect-ratio: 1 / 1;
+
+    box-sizing: border-box;
+  }
+
+  .pose-stage-caption {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+
+  /* =========================
+     火柴人播放控制
+  ========================= */
+
+  .reference-controls {
+    width: 100%;
+
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 10px;
+  }
+
+  .reference-controls button {
+    width: 100%;
+  }
+
+  #pose_playback_status {
+    width: 100%;
+
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+
+  /* =========================
+     相機預覽
+  ========================= */
+
+  .live-camera-preview {
+    width: 100%;
+    max-width: 100%;
+
+    height: auto;
+
+    aspect-ratio: 16 / 9;
+
+    box-sizing: border-box;
+  }
+
+  .camera-placeholder {
+    padding: 16px;
+  }
+
+  .real_time_estimate-live-status {
+    font-size: 13px;
+  }
+
+  .real_time_estimate-live-controls {
+    width: 100%;
+  }
+
+  .real_time_estimate-stop-button {
+    width: 100%;
+  }
+
+
+  /* =========================
+     倒數
+  ========================= */
+
+  .real_time_estimate-countdown {
+    width: 100%;
+    max-width: 230px;
+
+    min-height: 105px;
+
+    padding: 15px;
+
+    box-sizing: border-box;
+  }
+
+  .real_time_estimate-countdown strong {
+    font-size: 48px;
+  }
+
+
+  /* =========================
+     授予權限區
+  ========================= */
+
+  .real_time_estimate-page
+  .all-middle-real_time_estimate-image {
+
+    width: 100%;
+    min-height: auto;
+
+    padding: 26px 18px;
+
+    display: flex;
+
+    flex-direction: column;
+    align-items: center;
+
+    gap: 16px;
+
+    text-align: center;
+
+    border-radius: 16px;
+  }
+
+  .real_time_estimate-page
+  .real_time_estimate-icon-circle {
+
+    width: 62px;
+    height: 62px;
+  }
+
+  .real_time_estimate-page
+  .real_time_estimate-icon-circle img {
+
+    width: 29px;
+    height: 29px;
+  }
+
+  .real_time_estimate-page
+  .real_time_estimate-prompt-content {
+
+    width: 100%;
+    min-width: 0;
+  }
+
+  .real_time_estimate-page
+  .real_time_estimate-prompt-content h2 {
+
+    margin-bottom: 8px;
+
+    font-size: 20px;
+
+    text-align: center;
+  }
+
+  .real_time_estimate-page
+  .real_time_estimate-prompt-content p {
+
+    font-size: 14px;
+    line-height: 1.7;
+
+    text-align: center;
+  }
+
+  .real_time_estimate-page
+  .all-middle-real_time_estimate-text {
+
+    width: 100%;
+    max-width: 220px;
+
+    min-height: 48px;
+  }
+
+
+  /* =========================
+     分隔線
+  ========================= */
+
+  .horizontal-divider {
+    margin: 28px 0 20px;
+  }
+
+
+  /* =========================
+     Camera 選擇
+  ========================= */
+
+  .camera-chooser,
+  .model-selector {
+
+    width: 100%;
+
+    min-height: auto;
+
+    padding: 18px 0 4px;
+
+    display: block;
+  }
+
+  .camera-chooser-title,
+  .model-selector-title {
+
+    margin-bottom: 16px;
+  }
+
+  .camera-chooser-title span,
+  .model-selector-title span {
+
+    font-size: 16px;
+  }
+
+  .camera-options,
+  .model-options {
+
+    width: 100%;
+
+    grid-template-columns: 1fr;
+
+    gap: 10px;
+  }
+
+  .camera-option,
+  .model-option {
+
+    width: 100%;
+    min-width: 0;
+
+    min-height: 68px;
+
+    box-sizing: border-box;
+  }
+
+
+  /* =========================
+     Loading
+  ========================= */
+
+  .real_time_estimate-loading {
+
+    min-height: 300px;
+
+    padding: 20px 8px;
+
+    box-sizing: border-box;
+  }
+
+  .real_time_estimate-spinner {
+
+    width: 50px;
+    height: 50px;
+  }
+
+  .real_time_estimate-loading-title {
+
+    font-size: 21px;
+
+    text-align: center;
+  }
+
+  .real_time_estimate-loading p {
+
+    width: 100%;
+
+    font-size: 14px;
+  }
+
+
+  /* =========================
+     分析結果
+  ========================= */
+
+  .real_time_estimate-result {
+
+    width: 100%;
+    min-width: 0;
+
+    gap: 14px;
+  }
+
+  .result-header {
+
+    width: 100%;
+
+    flex-direction: column;
+
+    gap: 14px;
+  }
+
+  .result-title {
+
+    font-size: 25px;
+  }
+
+  .result-real_time_estimate-again {
+
+    width: 100%;
+  }
+
+
+  /* =========================
+     分數
+  ========================= */
+
+  .result-score-row {
+
+    width: 100%;
+
+    min-height: auto;
+
+    padding: 20px;
+
+    gap: 14px;
+
+    box-sizing: border-box;
+  }
+
+  .result-score span {
+
+    font-size: 42px;
+  }
+
+  .result-label {
+
+    min-width: 0;
+
+    padding: 11px 14px;
+
+    font-size: 13px;
+  }
+
+
+  /* =========================
+     五個結果
+     2 + 2 + 1
+  ========================= */
+
+  .result-grid {
+
+    width: 100%;
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+  }
+
+  .result-grid > div {
+
+    min-width: 0;
+
+    padding: 15px;
+
+    box-sizing: border-box;
+  }
+
+  .result-grid > div:last-child {
+
+    grid-column: 1 / -1;
+  }
+
+  .result-grid strong {
+
+    font-size: 16px;
+
+    white-space: nowrap;
+  }
+
+
+  /* =========================
+     類別機率
+  ========================= */
+
+  .probability-section {
+
+    width: 100%;
+
+    padding: 16px;
+
+    box-sizing: border-box;
+  }
+
+  .probability-section h3 {
+
+    font-size: 16px;
+  }
+
+  .probability-list {
+
+    width: 100%;
+
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+
+    gap: 8px;
+  }
+
+  .probability-list > div {
+
+    min-width: 0;
+
+    padding: 12px 10px;
+
+    box-sizing: border-box;
+  }
+
+  .probability-list strong {
+
+    font-size: 16px;
+
+    white-space: nowrap;
+  }
+
+
+  /* =========================
+     改善建議
+  ========================= */
+
+  .advice-section {
+
+    width: 100%;
+
+    padding: 16px;
+
+    box-sizing: border-box;
+  }
+
+  .advice-header h3 {
+
+    font-size: 19px;
+  }
+
+  .advice-item {
+
+    width: 100%;
+
+    padding: 16px;
+
+    box-sizing: border-box;
+  }
+
+  .advice-content {
+
+    min-width: 0;
+  }
+
+}

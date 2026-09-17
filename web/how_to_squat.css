@@ -948,3 +948,594 @@
   color: #4b5563;
 }
 
+
+
+/* ==========================================
+   手機版
+   ========================================== */
+
+@media (max-width: 767px) {
+
+  /* =========================
+     基本寬度
+  ========================= */
+
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .content,
+  .squat-hero,
+  .notice-section {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+
+  /* =========================
+     HERO
+  ========================= */
+
+  .squat-hero {
+    margin: 0 auto;
+    padding: 54px 24px 58px;
+
+    text-align: center;
+  }
+
+  .hero-label {
+    margin-bottom: 16px;
+
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+
+  .squat-hero h1 {
+    margin: 0;
+
+    font-size: 30px;
+    line-height: 1.3;
+
+    letter-spacing: 0;
+  }
+
+  .squat-hero p {
+    width: 100%;
+    max-width: 340px;
+
+    margin: 22px auto 0;
+
+    font-size: 15px;
+    line-height: 1.8;
+
+    white-space: normal;
+  }
+
+
+  /* =========================
+     所有大區塊
+  ========================= */
+
+  .notice-section {
+    margin: 0;
+    padding: 58px 24px;
+  }
+
+  .notice-section > h2 {
+    margin: 0 0 26px;
+
+    font-size: 24px;
+    line-height: 1.4;
+  }
+
+
+  /* =========================
+     一、相機與拍攝環境
+  ========================= */
+
+  .simple-list {
+    gap: 12px;
+  }
+
+  .simple-item {
+    width: 100%;
+    min-width: 0;
+
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 12px;
+
+    padding: 20px 18px;
+
+    box-sizing: border-box;
+
+    border-radius: 14px;
+  }
+
+  .simple-number {
+    padding-top: 3px;
+
+    font-size: 12px;
+  }
+
+  .simple-item h3 {
+    margin-bottom: 7px;
+
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .simple-item p {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+
+  /* =========================
+     二、服裝注意事項
+  ========================= */
+
+  .clothing-content {
+    margin-top: 0;
+  }
+
+  .clothing-row {
+    width: 100%;
+
+    display: block;
+
+    padding: 20px 0;
+  }
+
+  .clothing-row h3 {
+    margin-bottom: 12px;
+
+    font-size: 17px;
+  }
+
+  .clothing-row div {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+  }
+
+  .clothing-row p {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .clothing-warning {
+    width: 100%;
+
+    margin-top: 16px;
+    padding: 16px;
+
+    align-items: flex-start;
+
+    gap: 12px;
+
+    box-sizing: border-box;
+  }
+
+  .clothing-warning p {
+    min-width: 0;
+
+    font-size: 14px;
+  }
+
+
+  /* =========================
+     三、開始動作前
+  ========================= */
+
+  .before-list {
+    gap: 12px;
+  }
+
+  .before-card {
+    width: 100%;
+    min-width: 0;
+
+    grid-template-columns: 32px minmax(0, 1fr);
+
+    gap: 12px;
+
+    padding: 20px 18px;
+
+    box-sizing: border-box;
+
+    border-radius: 14px;
+  }
+
+  .before-number {
+    font-size: 12px;
+  }
+
+  .before-content {
+    min-width: 0;
+  }
+
+  .before-content h3 {
+    margin-bottom: 7px;
+
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .before-content p {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+
+  /* =========================
+     四、正確的起始姿勢
+  ========================= */
+
+  .posture-map {
+    width: 100%;
+    height: auto;
+
+    margin-top: 20px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+  }
+
+  /* 人物放最上面 */
+
+  .posture-person {
+    position: relative;
+
+    left: auto;
+    top: auto;
+
+    order: -1;
+
+    transform: none;
+
+    width: 100%;
+    max-width: 250px;
+
+    margin: 0 auto 20px;
+  }
+
+  .posture-person img {
+    width: 100%;
+    height: auto;
+  }
+
+
+  /* 8 個說明全部改成正常排列 */
+
+  .posture-tip,
+  .tip-01,
+  .tip-02,
+  .tip-03,
+  .tip-04,
+  .tip-05,
+  .tip-06,
+  .tip-07,
+  .tip-08 {
+    position: relative;
+
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+
+    width: 100%;
+    max-width: 100%;
+
+    padding: 14px 0;
+
+    box-sizing: border-box;
+  }
+
+  .posture-tip > span {
+    width: 30px;
+    height: 30px;
+
+    flex: 0 0 30px;
+
+    font-size: 11px;
+  }
+
+  .posture-tip h3 {
+    font-size: 16px;
+  }
+
+  .posture-tip p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* 手機不需要桌面版連接虛線 */
+
+  .posture-lines {
+    display: none;
+  }
+
+
+  /* =========================
+     五、正確深蹲動作
+  ========================= */
+
+  .notice-grid {
+    width: 100%;
+
+    grid-template-columns: 1fr;
+
+    gap: 12px;
+  }
+
+  .step-card {
+    width: 100%;
+    min-width: 0;
+
+    padding: 20px 18px;
+
+    box-sizing: border-box;
+
+    border-radius: 14px;
+  }
+
+  .step-card h3 {
+    font-size: 17px;
+  }
+
+  .step-card p {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .small-text {
+    font-size: 12px;
+  }
+
+
+  /* =========================
+     六、完整深蹲流程
+  ========================= */
+
+  .squat-flow {
+    width: 100%;
+
+    margin-top: 20px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 0;
+  }
+
+  .flow-step {
+    width: 100%;
+    min-height: auto;
+
+    padding: 20px 18px;
+
+    box-sizing: border-box;
+
+    border-radius: 14px;
+  }
+
+  .flow-step > span {
+    margin-bottom: 10px;
+
+    font-size: 12px;
+  }
+
+  .flow-step h3 {
+    font-size: 17px;
+  }
+
+  .flow-step p {
+    font-size: 14px;
+  }
+
+  .flow-arrow {
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 0;
+  }
+
+  .flow-arrow::after {
+    content: "↓";
+
+    font-size: 21px;
+  }
+
+  .repetition-note {
+    width: 100%;
+
+    margin-top: 22px;
+    padding: 18px 0;
+
+    display: block;
+
+    box-sizing: border-box;
+  }
+
+  .repetition-note strong {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 15px;
+  }
+
+  .repetition-note p {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+
+  /* =========================
+     七、速度與節奏
+  ========================= */
+
+  .rhythm-content {
+    width: 100%;
+
+    margin-top: 20px;
+    padding: 20px 18px;
+
+    box-sizing: border-box;
+
+    border-radius: 14px;
+  }
+
+  .rhythm-intro {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .rhythm-list li {
+    padding: 13px 6px 13px 20px;
+
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+
+  /* =========================
+     八、可能影響判斷
+  ========================= */
+
+  .judge-intro {
+    margin: 0 0 22px;
+
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .judge-group {
+    width: 100%;
+
+    display: block;
+
+    padding: 22px 0;
+
+    box-sizing: border-box;
+  }
+
+  .judge-category {
+    margin-bottom: 16px;
+  }
+
+  .judge-category h3 {
+    font-size: 17px;
+  }
+
+  .judge-group ul {
+    width: 100%;
+
+    grid-template-columns: 1fr;
+
+    gap: 10px;
+  }
+
+  .judge-group li {
+    font-size: 14px;
+  }
+
+  .judge-note {
+    width: 100%;
+
+    margin-top: 22px;
+    padding: 18px;
+
+    display: block;
+
+    box-sizing: border-box;
+  }
+
+  .judge-note span {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 12px;
+  }
+
+  .judge-note p {
+    font-size: 14px;
+  }
+
+
+  /* =========================
+     九、可評估項目
+  ========================= */
+
+  .evaluation-section {
+    margin-top: 20px;
+  }
+
+  .evaluation-block {
+    width: 100%;
+
+    display: block;
+
+    padding: 22px 0;
+
+    box-sizing: border-box;
+  }
+
+  .evaluation-title {
+    margin-bottom: 16px;
+  }
+
+  .evaluation-title h3 {
+    font-size: 17px;
+  }
+
+  .evaluation-items {
+    gap: 9px;
+  }
+
+  .evaluation-items span {
+    font-size: 14px;
+  }
+
+  .evaluation-note {
+    margin-top: 20px;
+
+    font-size: 14px;
+  }
+
+
+  /* =========================
+     十、安全注意事項
+  ========================= */
+
+  .safety-section {
+    margin-bottom: 0;
+    padding-bottom: 80px;
+  }
+
+  .mistake-card {
+    width: 100%;
+    max-width: 100%;
+
+    box-sizing: border-box;
+  }
+
+  .mistake-card p {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+}
