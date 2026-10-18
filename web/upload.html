@@ -54,9 +54,22 @@
             專題介紹
           </a>
 
-          <a href="how_to_squat.html">
-            深蹲正確姿勢
-          </a>
+          <div class="nav-dropdown">
+
+            <button type="button" 
+                    class="nav-dropdown-toggle"
+                    aria-expanded="false">
+              正確動作教學
+              <span class="dropdown-arrow">▾</span>
+            </button>
+
+            <div class="nav-dropdown-menu">
+              <a href="how_to_squat.html">深蹲</a>
+              <a href="how_to_side_stretch.html">體側伸展</a>
+            </div>
+
+          </div>
+
 
           <a class="active" href="upload.html">
             影片評分系統
@@ -80,7 +93,7 @@
     <main class="upload-main">
 
       <!-- 頁面標題 -->
-      <section class="upload-heading">
+      <section class="upload-heading reveal">
 
         <p class="upload-label">
           AI POSTURE ANALYSIS
@@ -91,152 +104,322 @@
         </h1>
 
         <p class="upload-description">
-          上傳深蹲影片並選擇姿勢辨識模型，
-          系統將自動分析動作品質並產生評分結果。
+          選擇想要分析的運動項目，上傳影片並選擇姿勢辨識模型，
+          系統將自動分析動作品質並產生評分結果。 
         </p>
 
       </section>
 
+      <!-- ===================================
+          選擇運動項目
+      =================================== -->
+      <section class="upload-exercise-section reveal">
 
-      <!-- 上傳與模型設定 -->
+        <div class="upload-exercise-heading">
+          <p class="upload-label">CHOOSE YOUR EXERCISE</p>
+          <h2>選擇運動項目</h2>
+          <p>請選擇你想分析的運動姿勢，再上傳影片進行評分。</p>
+        </div>
+
+        <div class="upload-exercise-grid">
+
+          <!-- 深蹲 -->
+          <button type="button"
+                  class="upload-exercise-card"
+                  data-exercise="squat">
+
+            <div class="upload-exercise-icon">
+                <img src="squat_icon.jpg" alt="深蹲動作圖示">
+            </div>
+
+            <h3>深蹲</h3>
+            <span>Squat</span>
+
+          </button>
+
+          <!-- 體側伸展 -->
+          <button type="button"
+                  class="upload-exercise-card"
+                  data-exercise="side_stretch">
+
+            <div class="upload-exercise-icon">
+                <img src="stretch_icon.jpg" alt="體側伸展動作圖示">
+            </div>
+
+            <h3>體側伸展</h3>
+            <span>Side Stretch</span>
+
+          </button>
+
+        </div>
+
+      </section>
+
+
+      
+      <!-- ===Pose Model=== -->
+      <section class="model-card reveal">
+
+        <div class="upload-exercise-heading">
+          <p class="upload-label">CHOOSE YOUR MODEL</p>
+          <h2>選擇姿勢辨識模型</h2>
+          <p>請選擇適合的姿勢辨識模型，再上傳影片進行分析。</p>
+        </div>
+
+        <div class="model-options">
+
+          <label class="model-option">
+            <input
+              type="radio"
+              name="pose_model_size"
+              value="small">
+
+            <span class="model-name">small</span>
+            <small>速度最快</small>
+          </label>
+
+          <label class="model-option">
+            <input
+              type="radio"
+              name="pose_model_size"
+              value="middle">
+
+            <span class="model-name">middle</span>
+            <small>平衡模式</small>
+          </label>
+
+          <label class="model-option">
+            <input
+              type="radio"
+              name="pose_model_size"
+              value="large"
+              checked>
+
+            <span class="model-name">large</span>
+            <small>精準度較高</small>
+          </label>
+
+        </div>
+
+        </div>
+
+        <!-- 推論時間 -->
       <section
-        class="upload-background"
-        id="upload_panel">
+        class="inference-note"
+        aria-label="AI inference time reference">
+
+        <div class="inference-heading">
+
+          <div>
+
+            <p class="inference-label">
+              INFERENCE TIME
+            </p>
+
+            <h2>
+              推論時間參考
+            </h2>
+
+          </div>
+
+
+          <p class="inference-description">
+            推論時間會依影片長度、內容複雜程度、
+            檔案大小與所選模型而有所不同。
+          </p>
+
+        </div>
+
+
+        <div class="inference-table-wrap">
+
+          <table class="inference-time-table">
+
+            <thead>
+
+              <tr>
+
+                <th>
+                  模型
+                </th>
+
+                <th>
+                  30 秒影片
+                </th>
+
+                <th>
+                  60 秒影片
+                </th>
+
+                <th>
+                  90 秒影片
+                </th>
+
+              </tr>
+
+            </thead>
+
+
+            <tbody>
+
+              <tr>
+
+                <th>
+
+                  <span class="model-table-icon">
+                    S
+                  </span>
+
+                  <span>
+                    small
+                  </span>
+
+                </th>
+
+                <td>
+                  30 秒
+                </td>
+
+                <td>
+                  60 秒
+                </td>
+
+                <td>
+                  90 秒
+                </td>
+
+              </tr>
+
+
+              <tr>
+
+                <th>
+
+                  <span class="model-table-icon">
+                    M
+                  </span>
+
+                  <span>
+                    middle
+                  </span>
+
+                </th>
+
+                <td>
+                  40 秒
+                </td>
+
+                <td>
+                  70 秒
+                </td>
+
+                <td>
+                  110 秒
+                </td>
+
+              </tr>
+
+
+              <tr class="recommended-row">
+
+                <th>
+
+                  <span class="model-table-icon">
+                    L
+                  </span>
+
+                  <span>
+                    large
+                  </span>
+
+                  <small class="recommended-label">
+                    建議
+                  </small>
+
+                </th>
+
+                <td>
+                  60 秒
+                </td>
+
+                <td>
+                  110 秒
+                </td>
+
+                <td class="approx-cell">
+
+                  160 秒
+
+                  <span>
+                    約
+                  </span>
+
+                </td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      
+
+        
+
+      </section>
+
+
+      <!-- ===上傳影片=== -->
+      <section class="upload-background reveal" id="upload_panel">
 
         <input
           id="upload_video"
           type="file"
           accept=".mp4,video/mp4">
 
+      <!-- 上傳區 -->
+      <label
+        class="all-middle-upload-image"
+        id="upload_prompt"
+        for="upload_video">
 
-        <!-- 上傳區 -->
-        <label
-          class="all-middle-upload-image"
-          id="upload_prompt"
-          for="upload_video">
-
-          <div class="upload-icon-circle">
-
-            <img
-              src="upload_icon.png"
-              alt="上傳影片">
-
-          </div>
-
-          <div class="upload-prompt-content">
-
-            <h2>
-              上傳 mp4 影片
-            </h2>
-
-            <p>
-              點擊此處選擇要分析的深蹲影片
-            </p>
-
-          </div>
-
-          <span class="all-middle-upload-text">
-            選擇檔案
-          </span>
-
-        </label>
-
-
-        <!-- 支援資訊 -->
-        <div class="upload-support">
-
-          <div class="support-item">
-            <span class="support-title">支援格式</span>
-            <strong>MP4</strong>
-          </div>
-
-          <div class="support-divider"></div>
-
-          <div class="support-item">
-            <span class="support-title">建議影片</span>
-            <strong>30～90 秒</strong>
-          </div>
-
-          
-
+        <div class="upload-icon-circle">
+          <img src="upload_icon.png" alt="上傳影片">
         </div>
 
-
-        <!-- 模型選擇 -->
-        <div
-          class="model-selector"
-          id="model_selector">
-
-          <div class="model-selector-title">
-
-            <span>Pose model</span>
-
-            <small>
-              選擇姿勢辨識模型
-            </small>
-
-          </div>
-
-
-          <div class="model-options">
-
-            <label class="model-option">
-
-              <input
-                type="radio"
-                name="pose_model_size"
-                value="small">
-
-              <span class="model-name">
-                small
-              </span>
-
-              <small>
-                速度最快
-              </small>
-
-            </label>
-
-
-            <label class="model-option">
-
-              <input
-                type="radio"
-                name="pose_model_size"
-                value="middle">
-
-              <span class="model-name">
-                middle
-              </span>
-
-              <small>
-                平衡模式
-              </small>
-
-            </label>
-
-
-            <label class="model-option">
-
-              <input
-                type="radio"
-                name="pose_model_size"
-                value="large"
-                checked>
-
-              <span class="model-name">
-                large
-              </span>
-
-              <small>
-                精準度較高
-              </small>
-
-            </label>
-
-          </div>
-
+        <div class="upload-prompt-content">
+          <h2>上傳 mp4 影片</h2>
+          <p>點擊此處選擇要分析的影片</p>
         </div>
+
+        <span class="all-middle-upload-text">
+          選擇檔案
+        </span>
+
+      </label>
+
+      <!-- 支援資訊 -->
+      <div class="upload-support">
+
+        <div class="support-item">
+          <span class="support-title">支援格式</span>
+          <strong>MP4</strong>
+        </div>
+
+        <div class="support-divider"></div>
+
+        <div class="support-item">
+          <span class="support-title">建議影片</span>
+          <strong>30～90 秒</strong>
+        </div>
+
+      </div>
+
+
+
+        
 
 
         <!-- 分析載入中 -->
@@ -513,167 +696,6 @@
       </section>
 
 
-      <!-- 推論時間 -->
-      <section
-        class="inference-note"
-        aria-label="AI inference time reference">
-
-        <div class="inference-heading">
-
-          <div>
-
-            <p class="inference-label">
-              INFERENCE TIME
-            </p>
-
-            <h2>
-              推論時間參考
-            </h2>
-
-          </div>
-
-
-          <p class="inference-description">
-            推論時間會依影片長度、內容複雜程度、
-            檔案大小與所選模型而有所不同。
-          </p>
-
-        </div>
-
-
-        <div class="inference-table-wrap">
-
-          <table class="inference-time-table">
-
-            <thead>
-
-              <tr>
-
-                <th>
-                  模型
-                </th>
-
-                <th>
-                  30 秒影片
-                </th>
-
-                <th>
-                  60 秒影片
-                </th>
-
-                <th>
-                  90 秒影片
-                </th>
-
-              </tr>
-
-            </thead>
-
-
-            <tbody>
-
-              <tr>
-
-                <th>
-
-                  <span class="model-table-icon">
-                    S
-                  </span>
-
-                  <span>
-                    small
-                  </span>
-
-                </th>
-
-                <td>
-                  30 秒
-                </td>
-
-                <td>
-                  60 秒
-                </td>
-
-                <td>
-                  90 秒
-                </td>
-
-              </tr>
-
-
-              <tr>
-
-                <th>
-
-                  <span class="model-table-icon">
-                    M
-                  </span>
-
-                  <span>
-                    middle
-                  </span>
-
-                </th>
-
-                <td>
-                  40 秒
-                </td>
-
-                <td>
-                  70 秒
-                </td>
-
-                <td>
-                  110 秒
-                </td>
-
-              </tr>
-
-
-              <tr class="recommended-row">
-
-                <th>
-
-                  <span class="model-table-icon">
-                    L
-                  </span>
-
-                  <span>
-                    large
-                  </span>
-
-                  <small class="recommended-label">
-                    建議
-                  </small>
-
-                </th>
-
-                <td>
-                  60 秒
-                </td>
-
-                <td>
-                  110 秒
-                </td>
-
-                <td class="approx-cell">
-
-                  160 秒
-
-                  <span>
-                    約
-                  </span>
-
-                </td>
-
-              </tr>
-
-            </tbody>
-
-          </table>
-
-        </div>
-
       </section>
 
     </main>
@@ -681,6 +703,102 @@
 
     <script src="pose_visualizer.js"></script>
     <script src="index.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+
+      const cards = document.querySelectorAll(".upload-exercise-card");
+
+      function selectExercise(exercise) {
+        cards.forEach(function (card) {
+            const selected = card.dataset.exercise === exercise;
+
+            card.classList.toggle("is-selected", selected);
+            card.setAttribute("aria-pressed", String(selected));
+        });
+      }
+
+      //點擊卡片時切換選取狀態
+      cards.forEach(function (card) {
+        card.addEventListener("click", function () {
+            selectExercise(card.dataset.exercise);
+            document.querySelector(".model-card")?.scrollIntoView({
+              behavior: "smooth",
+              block: "start"
+            });
+        });
+      });
+
+      // 從首頁帶入運動項目時，自動選取
+      const params = new URLSearchParams(window.location.search);
+      const exercise = params.get("exercise");
+
+      if (exercise === "squat" || exercise === "side_stretch") {
+        selectExercise(exercise);
+      }
+
+    });
+    </script>
+    
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+
+      const dropdown = document.querySelector(".nav-dropdown");
+      const toggle = document.querySelector(".nav-dropdown-toggle");
+
+      if (!dropdown || !toggle) return;
+
+      // 點擊按鈕：展開或收合
+      toggle.addEventListener("click", function (event) {
+        event.stopPropagation();
+
+        const isOpen = dropdown.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      // 點擊選單外面：自動收合
+      document.addEventListener("click", function (event) {
+        if (!dropdown.contains(event.target)) {
+            dropdown.classList.remove("open");
+            toggle.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      // 按 Esc：關閉選單
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            dropdown.classList.remove("open");
+            toggle.setAttribute("aria-expanded", "false");
+        }
+      });
+
+    });
+    </script>
+
+    
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+      // 選擇 Pose Model 後，自動滑到上傳影片
+      const modelInputs = document.querySelectorAll(
+        'input[name="pose_model_size"]'
+      );
+
+      modelInputs.forEach(function (input) {
+        input.addEventListener("change", function () {
+
+            document.getElementById("upload_panel")?.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        });
+      });
+
+    });
+    </script>
+
+
+
 
   </body>
 

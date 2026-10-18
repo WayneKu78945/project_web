@@ -114,6 +114,103 @@ body {
   transform: scaleX(1);
 }
 
+/* ===================================
+   正確動作教學下拉選單
+=================================== */
+
+.nav-dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+/* 導覽列按鈕 */
+.nav-dropdown-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 28px 0 24px;
+
+    background: none;
+    border: none;
+    cursor: pointer;
+
+    color: #4d4a47;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* 向下箭頭 */
+.dropdown-arrow {
+    display: inline-block;
+    flex-shrink: 0;
+    font-size: 16px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+/* 下拉選單 */
+.nav-dropdown-menu {
+    display: none;
+
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+
+    width: 170px;
+    padding: 8px 0;
+
+    background: #ffffff;
+    border: 1px solid #e3ddd7;
+    border-radius: 10px;
+
+    box-shadow: 0 10px 25px rgba(89, 75, 63, 0.12);
+}
+
+/* 下拉選項 */
+.nav-dropdown-menu a {
+    display: block;
+    position: relative;
+    padding: 12px 20px;
+    margin: 0;
+
+    color: #4d4a47;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* 移除原本導覽列底線動畫 */
+.nav-dropdown-menu a::after {
+    display: none;
+    content: none;
+}
+
+/* 滑鼠移入 */
+.nav-dropdown-menu a:hover {
+    background: #f8f5f1;
+    color: #8f7e71;
+}
+
+/* 展開下拉選單 */
+.nav-dropdown.open .nav-dropdown-menu {
+    display: block;
+}
+
+/* 箭頭旋轉 */
+.nav-dropdown.open .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
 
 .content {
   position: relative;

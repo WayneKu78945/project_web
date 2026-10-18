@@ -46,9 +46,22 @@
             專題介紹
           </a>
 
-          <a class="active" href="how_to_squat.html">
-            深蹲正確姿勢
-          </a>
+          <div class="nav-dropdown">
+
+            <button type="button" 
+                    class="nav-dropdown-toggle"
+                    aria-expanded="false">
+              正確動作教學
+              <span class="dropdown-arrow">▾</span>
+            </button>
+
+            <div class="nav-dropdown-menu">
+              <a href="how_to_squat.html">深蹲</a>
+              <a href="how_to_side_stretch.html">體側伸展</a>
+            </div>
+
+          </div>
+
 
           <a href="upload.html">
             影片評分系統
@@ -839,6 +852,40 @@
 
   </div>
   <script src="index.js"></script>
+  <script>
+      document.addEventListener("DOMContentLoaded", function () {
+
+      const dropdown = document.querySelector(".nav-dropdown");
+      const toggle = document.querySelector(".nav-dropdown-toggle");
+
+      if (!dropdown || !toggle) return;
+
+      // 點擊按鈕：展開或收合
+      toggle.addEventListener("click", function (event) {
+        event.stopPropagation();
+
+        const isOpen = dropdown.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      // 點擊選單外面：自動收合
+      document.addEventListener("click", function (event) {
+        if (!dropdown.contains(event.target)) {
+            dropdown.classList.remove("open");
+            toggle.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      // 按 Esc：關閉選單
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            dropdown.classList.remove("open");
+            toggle.setAttribute("aria-expanded", "false");
+        }
+      });
+
+    });
+    </script>
 
 </body>
 </html>

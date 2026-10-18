@@ -3,7 +3,7 @@
 =================================== */
 
 .upload-page {
-  background: var(--page-bg);
+    background: #f1ebe5;
 }
 
 
@@ -15,6 +15,7 @@
   width: min(1310px, 90%);
   margin: 0 auto;
   padding: 90px 0 120px;
+
 }
 
 
@@ -23,8 +24,21 @@
 =================================== */
 
 .upload-heading {
-  max-width: 720px;
-  margin-bottom: 52px;
+  width: 100%;
+  max-width: none;
+  margin: 0 auto 52px;
+  text-align: center;
+}
+
+/* 第一個畫面：上傳影片 開始分析 */
+.upload-page .upload-heading {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    margin-bottom: 0;
 }
 
 .upload-label {
@@ -52,7 +66,8 @@
 
 .upload-description {
   max-width: 650px;
-  margin: 24px 0 0;
+  margin: 24px auto;
+  text-align: center;
 
   color: var(--text-second);
 
@@ -62,13 +77,138 @@
 
 
 /* ===================================
+   選擇運動項目
+=================================== */
+
+.upload-exercise-section {
+    margin-bottom: 45px;
+}
+
+.upload-exercise-heading {
+    width: 100%;
+    margin: 0 auto 25px;
+    text-align: center;
+}
+
+.upload-exercise-heading h2 {
+    margin: 0 0 10px;
+    color: #302b27;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.upload-exercise-heading > p:last-child {
+    margin: 0;
+    color: #81776e;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* 兩張卡片並排 */
+.upload-exercise-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+/* 運動卡片 */
+.upload-exercise-card {
+    min-height: 200px;  
+    padding: 20px 25px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    background: #ffffff;
+    border: 1px solid #e7dfd7;
+    border-radius: 18px;
+
+    cursor: pointer;
+    font-family: inherit;
+    text-align: center;
+
+    box-shadow: 0 8px 24px rgba(89, 75, 63, 0.05);
+
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        background-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* 滑鼠移上卡片 */
+.upload-exercise-card:hover {
+    transform: translateY(-4px);
+    border-color: #b9a18c;
+    box-shadow: 0 14px 30px rgba(89, 75, 63, 0.1);
+}
+
+/* 圓形圖示背景 */
+.upload-exercise-icon {
+    width: 80px;
+    height: 80px;
+    margin-bottom: 15px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #f1ebe5;
+    border-radius: 50%;
+}
+
+.upload-exercise-icon img {
+    width: 85px;
+    height: 85px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* 中文名稱 */
+.upload-exercise-card h3 {
+    margin: 0 0 5px;
+    color: #3c3733;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+/* 英文名稱 */
+.upload-exercise-card span {
+    color: #94877c;
+    font-size: 13px;
+}
+
+/* 選取狀態 */
+.upload-exercise-card.is-selected {
+    background: #faf6f1;
+    border: 2px solid #a99888;
+    box-shadow: 0 10px 28px rgba(89, 75, 63, 0.12);
+}
+
+.upload-exercise-card.is-selected .upload-exercise-icon {
+    background: #e9ddd1;
+}
+
+
+
+
+/* ===================================
    主要上傳卡片
 =================================== */
 
 .upload-background {
   width: 100%;
-  min-height: 440px;
+  height: auto;
+  min-height: 0;
+  padding-bottom: 35px;
   padding: 34px;
+  margin-top: 80px;
 
   display: flex;
   flex-direction: column;
@@ -92,9 +232,165 @@
 }
 
 
-/* ===================================
-   上傳選擇區
-=================================== */
+
+
+/* =========================
+   Pose Model 
+========================= */
+
+.model-card {
+    width: 100%;
+    box-sizing: border-box;
+
+    /* 移除外層白色大卡片 */
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    padding: 0;
+    margin: 0 auto 70px;
+}
+
+/* 移除模型選擇區額外背景與間距 */
+.model-card .model-selector {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+/* 三個模型選項排列 */
+.model-card .model-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+/* 沒有選取時：白色卡片 */
+.model-card .model-option {
+    background: #ffffff;
+    border: 1px solid #e5d9ce;
+    border-radius: 16px;
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* 選取後：米色卡片 */
+.model-card .model-option:has(input:checked) {
+    background: #eee5dd;
+    border-color: #3d342e;
+    box-shadow: 0 10px 24px rgba(75, 57, 42, 0.08);
+}
+
+/* 手機版 */
+@media (max-width: 768px) {
+    .model-card .model-options {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+/* =========================
+   原版推論時間表格縮小
+========================= */
+
+.model-card .inference-note {
+    width: 100%;
+    margin: 28px 0 0;
+    padding: 0;
+    background: transparent;
+}
+
+/* 標題區縮小 */
+.model-card .inference-heading {
+    margin-bottom: 16px;
+    gap: 16px;
+}
+
+.model-card .inference-heading h2 {
+    font-size: 23px;
+    margin: 4px 0 0;
+}
+
+.model-card .inference-description {
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 520px;
+}
+
+/* 表格整體 */
+.model-card .inference-table-wrap {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/* 表格文字 */
+.model-card .inference-time-table {
+    width: 100%;
+    font-size: 14px;
+}
+
+/* 縮小表格的上下高度 */
+.model-card .inference-time-table th,
+.model-card .inference-time-table td {
+    padding: 8px 12px;
+    height: 50px;
+}
+
+
+/* 縮小表頭 */
+.model-card .inference-time-table thead th {
+    height: 54px;
+    padding: 8px 12px;
+}
+
+/* 縮小 S、M、L 圓形圖示 */
+.model-card .model-table-icon {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+}
+
+/* 縮小標題與表格的距離 */
+.model-card .inference-heading {
+    margin-bottom: 12px;
+}
+
+/* 縮小模型卡片與推論時間參考的距離 */
+.model-card .inference-note {
+    margin-top: 22px;
+}
+
+
+/* 縮小模型圖示 */
+.model-card .model-table-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+}
+
+/* 手機版 */
+@media (max-width: 768px) {
+    .model-card .inference-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .model-card .inference-time-table th,
+    .model-card .inference-time-table td {
+        padding: 10px 6px;
+        font-size: 12px;
+    }
+}
+
+
 
 /* ===================================
    上傳影片區
@@ -236,6 +532,7 @@
 .upload-support {
   min-height: 82px;
   padding: 0 26px;
+  margin-bottom: 0;
 
   display: flex;
   align-items: center;
@@ -387,6 +684,51 @@
 
   font-size: 11px;
 }
+
+
+
+/* 頁面往下滑時，區塊由下往上浮現 */
+.upload-page .reveal {
+    opacity: 0;
+    transform: translateY(45px);
+    transition:
+        opacity 0.8s ease,
+        transform 0.8s ease;
+}
+
+.upload-page .reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 自動滑動時保持平順 */
+html {
+    scroll-behavior: smooth;
+}
+
+/* 固定導覽列不遮住區塊標題 */
+.upload-page .upload-exercise-section,
+.upload-page .model-card,
+.upload-page .upload-background {
+    scroll-margin-top: 125px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .upload-page .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+
+
+
+
 
 
 /* ===================================
@@ -1188,6 +1530,12 @@
 
 
 
+
+
+
+
+
+
 /* ===================================
    Upload 手機版
 =================================== */
@@ -1203,6 +1551,7 @@
     width: 100%;
     max-width: 100%;
     overflow-x: hidden;
+  
   }
 
   .upload-main {
@@ -1213,6 +1562,7 @@
     padding: 50px 24px 75px;
 
     box-sizing: border-box;
+    background-color: #f1ebe5;
   }
 
 
@@ -1338,6 +1688,8 @@
 
   .upload-support {
     width: 100%;
+    
+
 
     min-height: 78px;
     padding: 0 8px;
@@ -1822,3 +2174,8 @@
 }
 
 }
+
+
+
+
+

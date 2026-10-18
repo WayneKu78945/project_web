@@ -9,7 +9,7 @@
     content="width=device-width, initial-scale=1.0"
   >
 
-  <title>深蹲姿勢辨識系統</title>
+  <title>AI運動姿勢辨識系統</title>
 
 
 
@@ -38,7 +38,7 @@
               class="site-logo"
               alt="K&N Logo">
 
-          <span>深蹲姿勢辨識系統</span>
+          <span>AI運動姿勢辨識系統</span>
         </a>
 
         <!-- 手機版選單按鈕 -->
@@ -65,15 +65,27 @@
             專題介紹
           </a>
 
-          <a href="how_to_squat.html">
-            深蹲正確姿勢
-          </a>
+          <div class="nav-dropdown">
+
+            <button type="button" 
+                    class="nav-dropdown-toggle"
+                    aria-expanded="false">
+              正確動作教學
+              <span class="dropdown-arrow">▾</span>
+            </button>
+
+            <div class="nav-dropdown-menu">
+              <a href="how_to_squat.html">深蹲</a>
+              <a href="how_to_side_stretch.html">體側伸展</a>
+            </div>
+
+          </div>
 
           <a href="upload.html">
             影片評分系統
           </a>
 
-          <a href="real_time_estimate.html">
+           <a href="real_time_estimate.html">
             線上即時評分系統
           </a>
 
@@ -95,110 +107,34 @@
       ========================== -->
       <section class="hero">
 
-        <!-- 左側文字區 -->
-        <div class="hero-left">
+        <div class="hero-center">
 
-          <h1>
-            深蹲姿勢辨識系統
-          </h1>
+          <div class="hero-text-box">
 
-          <p class="hero-description">
-            只需上傳一段深蹲影片，<br>
-            系統即可完成姿勢分析、次數統計與評分。
-          </p>
+            <p class="hero-english-label">
+              AI FITNESS & POSTURE ANALYSIS
+            </p>
 
-          <!-- 按鈕 -->
+            <h1>
+              AI運動姿勢辨識系統
+            </h1>
+
+            <p class="hero-description">
+              選擇你的運動項目，開始智慧姿勢分析。
+            </p>
+
+            <p class="hero-english-description">
+              Choose your exercise and start analyzing your posture with AI.
+            </p>
+
+          </div>
+
           <div class="hero-actions">
-
-            <a
-              href="upload.html"
-              class="hero-button primary-button"
-            >
-              開始使用
+            <a href="#exercise-section"
+               class="hero-button primary-button">
+               開始使用
+              <span aria-hidden="true">↓</span>
             </a>
-          </div>
-
-        </div>
-
-
-        <!-- =========================
-             右側分析畫面
-        ========================== -->
-        <div
-          class="hero-right"
-          aria-label="姿勢分析系統介面示意圖"
-        >
-
-          <div class="preview-label">
-            
-
-            <span class="preview-label-text">
-              分析結果預覽
-            </span>
-
-            <span class="preview-label-demo">
-              DEMO
-            </span>
-          </div>
-
-          <div class="result-preview">
-
-            <div class="preview-info-grid">
-
-              <div class="preview-info-card">
-                <span>檔案大小</span>
-                <strong>52.1 MB</strong>
-              </div>
-
-              <div class="preview-info-card">
-                <span>影片長度</span>
-                <strong>0:24</strong>
-              </div>
-
-              <div class="preview-info-card">
-                <span>信心值</span>
-                <strong>95.2%</strong>
-              </div>
-
-              <div class="preview-info-card">
-                <span>處理幀數</span>
-                <strong>713</strong>
-              </div>
-
-              <div class="preview-info-card">
-                <span>使用模型</span>
-                <strong>large</strong>
-              </div>
-
-            </div>
-
-
-            <!-- 姿勢分類機率 -->
-            <div class="preview-probability">
-
-              <h3>姿勢分類機率</h3>
-
-              <div class="preview-probability-grid">
-
-                <div>
-                  <span>low</span>
-                  <strong>1.0%</strong>
-                </div>
-
-                <div>
-                  <span>mid</span>
-                  <strong>3.8%</strong>
-                </div>
-
-                <div>
-                  <span>high</span>
-                  <strong>95.2%</strong>
-                </div>
-
-              </div>
-
-            </div>
-
           </div>
 
         </div>
@@ -206,9 +142,8 @@
       </section>
 
 
-      <!-- =========================
-           往下滑浮出的三個功能
-      ========================== -->
+
+      <!-- ===往下滑浮出的三個功能=== -->
       <section class="feature-section">
 
       <article class="feature-card reveal">
@@ -276,6 +211,87 @@
         </article>
 
       </section>
+
+      <!-- ===運動項目選擇區 === -->
+      <section id="exercise-section" class="exercise-section">
+
+        <div class="exercise-heading">
+          <p class="exercise-label">CHOOSE YOUR EXERCISE</p>
+          <h2>選擇運動項目</h2>
+          <p>選擇你想分析的運動，開始智慧姿勢辨識。</p>
+        </div>
+
+        <div class="exercise-grid">
+
+        <!-- 深蹲 -->
+          <a href="#analysis-section" class="exercise-card" data-exercise="squat">
+
+            <div class="exercise-card-image">
+              <img src="squat_card.jpg" alt="深蹲動作示範">
+            </div>
+
+            <div class="exercise-card-content">
+              <h3>深蹲 <small>Squat</small></h3>
+
+              <span class="exercise-card-link">
+                 開始深蹲分析 →
+              </span>
+            </div>
+
+          </a>
+
+        <!-- 體側伸展 -->
+          <a href="#analysis-section" class="exercise-card" data-exercise="side_stretch">
+
+            <div class="exercise-card-image">
+              <img src="side_stretch_card.png" 
+                   alt="體側伸展動作示範">
+            </div>
+
+            <div class="exercise-card-content">
+                <h3>體側伸展 <small>Side Stretch</small></h3>
+
+                <span class="exercise-card-link">
+                    開始伸展分析 →
+                </span>
+            </div>
+
+          </a>
+
+        </div>
+
+      </section>
+
+
+      <!-- === 選擇分析方式 === -->
+      <section id="analysis-section" class="analysis-section">
+
+        <div class="exercise-heading">
+          <p class="exercise-label">CHOOSE YOUR ANALYSIS MODE</p>
+          <h2>選擇分析方式</h2>
+          <p id="selected-exercise-text">請先選擇運動項目</p>
+        </div>
+
+        <div class="analysis-grid">
+
+          <a href="upload.html" id="upload-mode" class="analysis-card">
+            <div class="analysis-card-icon">📁</div>
+            <h3>影片上傳分析</h3>
+            <p>上傳運動影片，進行 AI 姿勢辨識與評分。</p>
+            <span>開始影片分析 →</span>
+          </a>
+
+          <a href="real_time_estimate.html" id="realtime-mode" class="analysis-card">
+            <div class="analysis-card-icon">📷</div>
+            <h3>線上即時偵測</h3>
+            <p>開啟攝影機，即時分析運動姿勢。</p>
+            <span>開始即時偵測 →</span>
+          </a>
+
+        </div>
+      </section>
+
+      
     </main>
 
 
@@ -286,6 +302,99 @@
 
   <!-- 首頁動畫 -->
   <script src="index.js"></script>
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+
+    const dropdown = document.querySelector(".nav-dropdown");
+    const toggle = document.querySelector(".nav-dropdown-toggle");
+
+    if (!dropdown || !toggle) return;
+
+    // 點擊按鈕：展開或收合
+    toggle.addEventListener("click", function (event) {
+        event.stopPropagation();
+
+        const isOpen = dropdown.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    // 點擊選單外面：自動收合
+    document.addEventListener("click", function (event) {
+        if (!dropdown.contains(event.target)) {
+            dropdown.classList.remove("open");
+            toggle.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    // 按 Esc：關閉選單
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            dropdown.classList.remove("open");
+            toggle.setAttribute("aria-expanded", "false");
+        }
+    });
+
+  });
+  </script>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const exerciseCards = document.querySelectorAll(
+        ".exercise-card[data-exercise]"
+    );
+
+    const selectedText = document.getElementById(
+        "selected-exercise-text"
+    );
+
+    const uploadMode = document.getElementById("upload-mode");
+    const realtimeMode = document.getElementById("realtime-mode");
+    const analysisSection = document.getElementById("analysis-section");
+
+    if (!selectedText || !uploadMode || !realtimeMode || !analysisSection) {
+        return;
+    }
+
+    // 尚未選擇運動時，先隱藏分析方式
+    analysisSection.style.display = "none";
+
+    exerciseCards.forEach(function (card) {
+        card.addEventListener("click", function (event) {
+            event.preventDefault();
+
+            const exercise = card.dataset.exercise;
+
+            if (!["squat", "side_stretch"].includes(exercise)) {
+                return;
+            }
+
+            const exerciseName =
+                exercise === "squat" ? "深蹲 Squat" : "體側伸展 Side Stretch";
+
+            // 顯示目前選擇的運動
+            selectedText.textContent = "已選擇：" + exerciseName;
+
+            // 更新兩個分析系統的連結
+            uploadMode.href =
+                "upload.html?exercise=" + encodeURIComponent(exercise);
+
+            realtimeMode.href =
+                "real_time_estimate.html?exercise=" + encodeURIComponent(exercise);
+
+            // 顯示分析方式區塊
+            analysisSection.style.display = "block";
+
+            // 平滑滑動到分析方式
+            requestAnimationFrame(function () {
+                analysisSection.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            });
+        });
+    });
+  });
+  </script>
 
 </body>
 </html>

@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="zh-Hant">
 
@@ -31,7 +29,7 @@
             class="site-logo"
             alt="K&N Logo">
 
-          <span>深蹲姿勢辨識系統</span>
+          <span>AI運動姿勢辨識系統</span>
 
         </a>
 
@@ -57,9 +55,22 @@
             專題介紹
           </a>
 
-          <a href="how_to_squat.html">
-            深蹲正確姿勢
-          </a>
+          <div class="nav-dropdown">
+
+            <button type="button" 
+                    class="nav-dropdown-toggle"
+                    aria-expanded="false">
+              正確動作教學
+              <span class="dropdown-arrow">▾</span>
+            </button>
+
+            <div class="nav-dropdown-menu">
+              <a href="how_to_squat.html">深蹲</a>
+              <a href="how_to_side_stretch.html">體側伸展</a>
+            </div>
+
+          </div>
+
 
           <a href="upload.html">
             影片評分系統
@@ -83,20 +94,268 @@
     <main class="real_time_estimate-main">
 
       <!-- 頁面標題 -->
-      <section class="real_time_estimate-heading">
+      <section class="real_time_estimate-heading reveal">
 
         <p class="real_time_estimate-label">
           AI POSTURE ANALYSIS
         </p>
 
         <h1>
-          即時深蹲姿勢分析
+          線上即時評分 開始分析
         </h1>
 
         <p class="real_time_estimate-description">
-          授予相機權限並選擇姿勢辨識模型，
-          左邊重播使用者動作，右邊以你的關節座標為基礎，顯示演算法校正後的深蹲動作。
+          選擇想要分析的運動項目與姿勢辨識模型，
+          授予相機權限後，左邊將重播使用者動作，右邊以你的關節座標為基礎，顯示演算法校正後的深蹲動作。
         </p>
+
+      </section>
+
+      
+      <!-- ===選擇運動項目=== -->
+      <section class="realtime-exercise-section reveal"
+               id="realtime_exercise_section">
+
+        <div class="realtime-exercise-heading">
+
+          <p class="realtime-exercise-label">
+            CHOOSE YOUR EXERCISE
+          </p>
+
+          <h2>選擇運動項目</h2>
+
+          <p class="realtime-exercise-description">
+            請選擇你想分析的運動姿勢，再進行即時評分。
+          </p>
+
+        </div>
+
+        <div class="realtime-exercise-grid">
+
+          <!-- 深蹲 -->
+          <button
+            type="button"
+            class="realtime-exercise-card"
+            data-exercise="squat"
+            aria-pressed="false">
+
+            <span class="realtime-exercise-icon">
+              <img src="squat_icon.jpg" alt="深蹲">
+            </span>
+
+            <span class="realtime-exercise-name">深蹲</span>
+            <span class="realtime-exercise-en">Squat</span>
+
+          </button>
+
+          <!-- 體側伸展 -->
+          <button
+            type="button"
+            class="realtime-exercise-card"
+            data-exercise="side_stretch"
+            aria-pressed="false">
+
+            <span class="realtime-exercise-icon">
+              <img src="stretch_icon.jpg" alt="體側伸展">
+            </span>
+
+            <span class="realtime-exercise-name">體側伸展</span>
+            <span class="realtime-exercise-en">Side Stretch</span>
+
+          </button>
+
+        </div>
+
+      </section>
+
+
+      <section class="realtime-settings-section">
+
+      <div id="camera_chooser_divider" class="horizontal-divider"></div>
+
+        <div class="camera-chooser reveal" id="camera_chooser">
+
+          <div class="camera-chooser-title">
+
+            <span>Camera</span>
+
+            <small>
+              選擇相機
+            </small>
+
+          </div>
+
+          <div
+            class="camera-options"
+            id="camera_options">
+
+            <label class="camera-option">
+
+              <input
+                type="radio"
+                name="camera_device"
+                value=""
+                checked>
+
+              <span class="camera-name">
+                Default camera
+              </span>
+
+              <small>
+                Browser selected camera
+              </small>
+
+            </label>
+
+          </div>
+
+        </div>
+
+        <div id="model_chooser_divider" class="horizontal-divider"></div>
+
+        <!-- 模型選擇 -->
+        <div
+          class="model-selector reveal"
+          id="model_selector">
+
+          <div class="model-selector-title">
+
+            <span>Pose model</span>
+
+            <small>
+              選擇姿勢辨識模型
+            </small>
+
+          </div>
+
+
+          <div class="model-options">
+
+            <label class="model-option">
+
+              <input
+                type="radio"
+                name="pose_model_size"
+                value="small">
+
+              <span class="model-name">
+                small
+              </span>
+
+              <small>
+                速度最快
+              </small>
+
+            </label>
+
+
+            <label class="model-option">
+
+              <input
+                type="radio"
+                name="pose_model_size"
+                value="middle">
+
+              <span class="model-name">
+                middle
+              </span>
+
+              <small>
+                平衡模式
+              </small>
+
+            </label>
+
+
+            <label class="model-option">
+
+              <input
+                type="radio"
+                name="pose_model_size"
+                value="large"
+                checked>
+
+              <span class="model-name">
+                large
+              </span>
+
+              <small>
+                精準度較高
+              </small>
+
+            </label>
+
+          </div>
+
+        </div>
+
+
+
+        <!-- 推論時間參考 -->
+        <section class="realtime-inference-note reveal">
+
+          <div class="inference-heading">
+            <div>
+              <p class="inference-label">INFERENCE TIME</p>
+              <h2>推論時間參考</h2>
+            </div>
+
+            <p class="inference-description">
+              以下為上傳影片的推論時間參考，實際即時分析時間可能不同。
+            </p>
+          </div>
+
+          <div class="inference-table-wrap">
+            <table class="inference-time-table">
+              <thead>
+                <tr>
+                  <th>模型</th>
+                  <th>30 秒影片</th>
+                  <th>60 秒影片</th>
+                  <th>90 秒影片</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr>
+                  <th>
+                    <span class="model-table-icon">S</span>
+                    <span>small</span>
+                  </th>
+                  <td>30 秒</td>
+                  <td>60 秒</td>
+                  <td>90 秒</td>
+                </tr>
+
+                <tr>
+                  <th>
+                    <span class="model-table-icon">M</span>
+                    <span>middle</span>
+                  </th>
+                  <td>40 秒</td>
+                  <td>70 秒</td>
+                  <td>110 秒</td>
+                </tr>
+
+                <tr class="recommended-row">
+                  <th>
+                    <span class="model-table-icon">L</span>
+                    <span>large</span>
+                    <small class="recommended-label">建議</small>
+                  </th>
+                  <td>60 秒</td>
+                  <td>110 秒</td>
+                  <td class="approx-cell">
+                    160 秒
+                    <span>約</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </section>
+
 
       </section>
 
@@ -105,6 +364,39 @@
       <section
         class="real_time_estimate-background"
         id="real_time_estimate_panel">
+
+
+        <label
+          class="all-middle-real_time_estimate-image"
+          id="real_time_estimate_prompt"
+          role="button"
+          tabindex="0">
+
+          <div class="real_time_estimate-icon-circle">
+
+            <img
+              src="camera_icon.png"
+              alt="授予權限">
+
+          </div>
+
+          <div class="real_time_estimate-prompt-content">
+
+            <h2>
+              授予權限
+            </h2>
+
+            <p>
+              點擊此處授予網頁使用相機的權限
+            </p>
+
+          </div>
+
+          <span class="all-middle-real_time_estimate-text">
+            授予權限
+          </span>
+
+        </label>
 
 
 
@@ -181,155 +473,9 @@
             停止上傳
           </button>
         </div>
-        <label
-          class="all-middle-real_time_estimate-image"
-          id="real_time_estimate_prompt"
-          role="button"
-          tabindex="0">
+        
 
-          <div class="real_time_estimate-icon-circle">
-
-            <img
-              src="camera_icon.png"
-              alt="授予權限">
-
-          </div>
-
-          <div class="real_time_estimate-prompt-content">
-
-            <h2>
-              授予權限
-            </h2>
-
-            <p>
-              點擊此處授予網頁使用相機的權限
-            </p>
-
-          </div>
-
-          <span class="all-middle-real_time_estimate-text">
-            授予權限
-          </span>
-
-        </label>
-
-        <div id="camera_chooser_divider" class="horizontal-divider"></div>
-
-        <div class="camera-chooser" id="camera_chooser">
-
-          <div class="camera-chooser-title">
-
-            <span>Camera</span>
-
-            <small>
-              選擇相機
-            </small>
-
-          </div>
-
-          <div
-            class="camera-options"
-            id="camera_options">
-
-            <label class="camera-option">
-
-              <input
-                type="radio"
-                name="camera_device"
-                value=""
-                checked>
-
-              <span class="camera-name">
-                Default camera
-              </span>
-
-              <small>
-                Browser selected camera
-              </small>
-
-            </label>
-
-          </div>
-
-        </div>
-
-        <div id="model_chooser_divider" class="horizontal-divider"></div>
-
-        <!-- 模型選擇 -->
-        <div
-          class="model-selector"
-          id="model_selector">
-
-          <div class="model-selector-title">
-
-            <span>Pose model</span>
-
-            <small>
-              選擇姿勢辨識模型
-            </small>
-
-          </div>
-
-
-          <div class="model-options">
-
-            <label class="model-option">
-
-              <input
-                type="radio"
-                name="pose_model_size"
-                value="small">
-
-              <span class="model-name">
-                small
-              </span>
-
-              <small>
-                速度最快
-              </small>
-
-            </label>
-
-
-            <label class="model-option">
-
-              <input
-                type="radio"
-                name="pose_model_size"
-                value="middle">
-
-              <span class="model-name">
-                middle
-              </span>
-
-              <small>
-                平衡模式
-              </small>
-
-            </label>
-
-
-            <label class="model-option">
-
-              <input
-                type="radio"
-                name="pose_model_size"
-                value="large"
-                checked>
-
-              <span class="model-name">
-                large
-              </span>
-
-              <small>
-                精準度較高
-              </small>
-
-            </label>
-
-          </div>
-
-        </div>
+        
 
         <div
           class="real_time_estimate-loading"
@@ -556,6 +702,112 @@
     <script src="index.js"></script>
     <script src="./pose_visualizer.js" defer></script>
     <script src="./real_time_estimate.js" defer></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+
+      const dropdown = document.querySelector(".nav-dropdown");
+      const toggle = document.querySelector(".nav-dropdown-toggle");
+
+      if (!dropdown || !toggle) return;
+
+      // 點擊按鈕：展開或收合
+      toggle.addEventListener("click", function (event) {
+        event.stopPropagation();
+
+        const isOpen = dropdown.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      // 點擊選單外面：自動收合
+      document.addEventListener("click", function (event) {
+        if (!dropdown.contains(event.target)) {
+            dropdown.classList.remove("open");
+            toggle.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      // 按 Esc：關閉選單
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            dropdown.classList.remove("open");
+            toggle.setAttribute("aria-expanded", "false");
+        }
+      });
+
+    });
+    </script>
+
+    
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const cards = document.querySelectorAll(
+            ".realtime-exercise-card"
+        );
+
+        function selectExercise(exercise) {
+            cards.forEach(function (card) {
+            const selected = card.dataset.exercise === exercise;
+
+            card.classList.toggle("is-selected", selected);
+            card.setAttribute("aria-pressed", String(selected));
+            });
+        }
+
+        cards.forEach(function (card) {
+            card.addEventListener("click", function () {
+                selectExercise(card.dataset.exercise);
+
+                document.querySelector(".realtime-settings-section")?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "start"
+                });
+            });
+        });
+
+        // 支援從首頁帶入運動項目
+        const params = new URLSearchParams(window.location.search);
+        const exercise = params.get("exercise");
+
+        if (exercise === "squat" || exercise === "side_stretch") {
+            selectExercise(exercise);
+        }
+
+
+        // 選擇姿勢辨識模型後，自動滑到授予權限
+        document.querySelectorAll('input[name="pose_model_size"]').forEach(function (radio) {
+          radio.addEventListener("change", function () {
+            if (this.checked) {
+              document.getElementById("real_time_estimate_prompt")?.scrollIntoView({
+                  behavior: "smooth",
+                  block: "center"
+              });
+            }
+          });
+        });
+
+    });
+    </script>
+
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll('input[name="pose_model_size"]').forEach(function (radio) {
+        radio.addEventListener("click", function () {
+            const permission = document.getElementById("real_time_estimate_prompt");
+
+            if (!permission) return;
+
+            permission.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        });
+      });
+    });
+    </script>
+
 
   </body>
 
