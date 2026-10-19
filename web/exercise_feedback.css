@@ -1,0 +1,16 @@
+.side-bend-summary {
+  margin: 0 0 24px;
+  padding: 20px;
+  border: 1px solid #dce5df;
+  border-radius: 16px;
+  background: #f5f8f5;
+  color: #34483d;
+}
+
+.side-bend-summary[hidden] { display: none; }
+.side-bend-summary h4 { margin: 0 0 16px; font-size: 17px; }
+.side-bend-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.side-bend-counts > div { display: flex; flex-direction: column; gap: 8px; }
+.side-bend-counts span { font-size: 13px; color: #52685a; }
+.side-bend-counts strong { font-size: 24px; }
+.side-bend-summary p { margin: 14px 0 0; font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }

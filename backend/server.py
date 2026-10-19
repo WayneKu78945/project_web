@@ -7,6 +7,10 @@ from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
 
+try:
+    from .exercise_config import normalize_exercise
+except ImportError:
+    from exercise_config import normalize_exercise
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 UPLOAD_FOLDER = BASE_DIR / "uploads"
@@ -41,7 +45,7 @@ def _save_request_video(allowed_extensions=None):
     return (save_path, save_name), None
 
 
-def _predict_saved_video(save_path, save_name, success_message, failure_message):
+def _predict_saved_video(save_path, save_name, success_message, failure_message, exercise):
     model_size = request.form.get("model_size", "large")
     temporary_paths = {save_path}
     if save_path.suffix.lower() != ".mp4":
@@ -49,11 +53,16 @@ def _predict_saved_video(save_path, save_name, success_message, failure_message)
         temporary_paths.add(save_path.with_suffix(".mp4"))
 
     try:
-        from motion_inference import predict_video_score
+        if __package__:
+            from .motion_inference import predict_video_score
+        else:
+            from motion_inference import predict_video_score
 
         prediction_path = _convert_to_mp4_if_needed(save_path)
         temporary_paths.add(prediction_path)
-        prediction = predict_video_score(prediction_path, model_size=model_size)
+        prediction = predict_video_score(
+            prediction_path, model_size=model_size, exercise=exercise
+        )
     except Exception as exc:
         return jsonify(
             {
@@ -130,6 +139,10 @@ def index():
 
 @app.route("/upload", methods=["POST"])
 def upload_video():
+    try:
+        exercise = normalize_exercise(request.form.get("exercise", "squat"))
+    except ValueError as exc:
+        return jsonify({"message": str(exc)}), 400
     saved_video, error_response = _save_request_video({".mp4"})
     if error_response:
         return error_response
@@ -140,11 +153,16 @@ def upload_video():
         save_name,
         "Upload and inference succeeded.",
         "Upload succeeded, but model inference failed.",
+        exercise,
     )
 
 
 @app.route("/real-time-estimate", methods=["POST"])
 def real_time_estimate():
+    try:
+        exercise = normalize_exercise(request.form.get("exercise", "squat"))
+    except ValueError as exc:
+        return jsonify({"message": str(exc)}), 400
     saved_video, error_response = _save_request_video(VIDEO_EXTENSIONS)
     if error_response:
         return error_response
@@ -155,6 +173,7 @@ def real_time_estimate():
         save_name,
         "Real-time clip inference succeeded.",
         "Real-time clip was received, but model inference failed.",
+        exercise,
     )
 
 

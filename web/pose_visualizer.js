@@ -20,6 +20,7 @@
   let animation = null;
   let correctedPose = null;
   let assessment = null;
+  let exercise = null;
   let userBounds = null;
   let correctedBounds = null;
   let elapsed = 0;
@@ -82,8 +83,7 @@
     });
     ctx.stroke();
 
-    // Facial keypoints are masked by the detector; infer a simple head from
-    // the visible shoulders and hips so the skeleton reads as a stick figure.
+    // Infer a simple head from the shoulders and hips for a consistent stick figure.
     if (visible(5) && visible(6) && visible(11) && visible(12)) {
       const x = (mapped[5][0] + mapped[6][0]) / 2;
       const shoulderY = (mapped[5][1] + mapped[6][1]) / 2;
@@ -125,7 +125,7 @@
     const rep = assessment?.repetitions?.find(item =>
       frames[index] >= item.start_frame && frames[index] <= item.end_frame
     );
-    phase.textContent = rep ? `第 ${rep.index} 下校正姿勢` : "校正深蹲";
+    phase.textContent = window.exerciseFeedback?.phaseText(rep, assessment, exercise) || "校正姿勢";
   }
 
   function animate(time) {
@@ -139,6 +139,7 @@
     animation = null;
     correctedPose = null;
     assessment = null;
+    exercise = null;
     userBounds = null;
     correctedBounds = null;
     userEmpty.hidden = false;
@@ -157,7 +158,7 @@
       clear();
       status.textContent = "相機已開啟，正在等待第一段影片的分析結果。";
     },
-    setAnimation(data, corrected, resultAssessment, clipNumber) {
+    setAnimation(data, corrected, resultAssessment, clipNumber, resultExercise) {
       if (!data || !Array.isArray(data.frames) || !data.frames.length ||
           !Array.isArray(data.raw) || !Array.isArray(data.confidence) ||
           !corrected || !Array.isArray(corrected.keypoints) ||
@@ -170,6 +171,7 @@
       animation = data;
       correctedPose = corrected;
       assessment = resultAssessment;
+      exercise = resultExercise;
       const sharedBounds = findBounds(
         data.raw.concat(corrected.keypoints),
         data.confidence.concat(corrected.confidence)
@@ -196,9 +198,9 @@
         ? `第 ${clipNumber} 段影片的原始偵測骨架。`
         : "上傳影片的原始偵測骨架。";
       analysisCaption.textContent = applied.length
-        ? `只調整違規項目：${applied.join("、")}。${remaining.length ? `仍有 ${remaining.length} 項需調整。` : "已進入評估範圍。"}`
+        ? `已調整項目：${applied.map(label => window.exerciseFeedback?.correctionName(label) || "姿勢調整").join("、")}。${remaining.length ? `仍有 ${remaining.length} 項需調整。` : "已進入評估範圍。"}`
         : remaining.length
-          ? `這段動作仍有 ${remaining.length} 項需調整，校正骨架已按位移上限保留原始座標。`
+          ? `這段動作仍有 ${remaining.length} 項需調整，請參考改善建議再次練習。`
           : "這段動作沒有需要校正的違規項目，骨架座標保持原樣。";
       status.textContent = isLiveClip
         ? `同步重播第 ${clipNumber} 段使用者動作與校正動作；下一段分析完成後會更新。`

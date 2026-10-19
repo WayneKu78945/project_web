@@ -43,6 +43,20 @@ function getSelectedModelSize() {
   return selected ? selected.value : "large";
 }
 
+function normalizeExercise(exercise) {
+  return exercise === "side_stretch" ? "side_bend" : exercise;
+}
+
+function getSelectedExercise() {
+  const selected = document.querySelector(
+    ".upload-exercise-card.is-selected, .realtime-exercise-card.is-selected"
+  );
+  const exercise = normalizeExercise(
+    selected?.dataset.exercise || new URLSearchParams(window.location.search).get("exercise")
+  );
+  return exercise === "side_bend" ? "side_bend" : "squat";
+}
+
 function setUploadState(state) {
   if (!uploadPanel) {
     return;
@@ -97,7 +111,8 @@ function createAdviceItem(title, message, isGood) {
   return item;
 }
 
-function renderAdvice(assessment) {
+function renderAdvice(assessment, exercise) {
+  if (window.exerciseFeedback?.render(assessment, exercise, adviceList)) return;
   if (!adviceList) {
     return;
   }
@@ -298,13 +313,15 @@ function renderResult(data, file, duration) {
   resultFields.probLow.textContent = formatPercent(data.probabilities && data.probabilities.low);
   resultFields.probMid.textContent = formatPercent(data.probabilities && data.probabilities.mid);
   resultFields.probHigh.textContent = formatPercent(data.probabilities && data.probabilities.high);
-  renderAdvice(data.assessment);
+  renderAdvice(data.assessment, data.exercise);
 
   setUploadState("result");
   window.poseVisualizer?.setAnimation(
     data.pose_animation,
     data.corrected_pose,
-    data.assessment
+    data.assessment,
+    undefined,
+    data.exercise
   );
 }
 
@@ -364,13 +381,14 @@ function uploadFile(file, duration) {
   const formData = new FormData();
   formData.append("video", file);
   formData.append("model_size", getSelectedModelSize());
+  formData.append("exercise", getSelectedExercise());
 
   setUploadState("loading");
   if (uploadLoadingFilename) {
     uploadLoadingFilename.textContent = file.name;
   }
 
-  fetch("http://127.0.0.1:5000/upload", {
+  fetch("/upload", {
     method: "POST",
     body: formData
   })

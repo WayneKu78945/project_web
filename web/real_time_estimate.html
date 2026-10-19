@@ -8,10 +8,11 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0">
 
-    <title>即時評分系統｜深蹲姿勢辨識系統</title>
+    <title>即時評分系統｜AI 運動姿勢辨識系統</title>
 
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="real_time_estimate.css">
+    <link rel="stylesheet" href="exercise_feedback.css">
   </head>
 
 
@@ -106,7 +107,7 @@
 
         <p class="real_time_estimate-description">
           選擇想要分析的運動項目與姿勢辨識模型，
-          授予相機權限後，左邊將重播使用者動作，右邊以你的關節座標為基礎，顯示演算法校正後的深蹲動作。
+          授予相機權限後，左邊將重播使用者動作，右邊以你的關節座標為基礎，顯示演算法校正後的運動姿勢。
         </p>
 
       </section>
@@ -152,7 +153,7 @@
           <button
             type="button"
             class="realtime-exercise-card"
-            data-exercise="side_stretch"
+            data-exercise="side_bend"
             aria-pressed="false">
 
             <span class="realtime-exercise-icon">
@@ -681,6 +682,17 @@
               <h3>動作分析與改善建議</h3>
             </div>
 
+            <section class="side-bend-summary" id="side_bend_summary" aria-label="側彎次數與方向" hidden>
+              <h4>本段側彎次數</h4>
+              <div class="side-bend-counts">
+                <div><span>總次數</span><strong id="side_bend_total_count">--</strong></div>
+                <div><span>左側次數</span><strong id="side_bend_left_count">--</strong></div>
+                <div><span>右側次數</span><strong id="side_bend_right_count">--</strong></div>
+              </div>
+              <p id="side_bend_rep_directions"></p>
+              <p>每次單側側彎計為 1 下。次數僅計算本段影片，左右以受測者自身為準。</p>
+            </section>
+
             <div
               class="advice-list"
               id="advice_list">
@@ -699,6 +711,7 @@
       </section>
     </main>
 
+    <script src="exercise_feedback.js"></script>
     <script src="index.js"></script>
     <script src="./pose_visualizer.js" defer></script>
     <script src="./real_time_estimate.js" defer></script>
@@ -768,11 +781,9 @@
 
         // 支援從首頁帶入運動項目
         const params = new URLSearchParams(window.location.search);
-        const exercise = params.get("exercise");
+        const exercise = normalizeExercise(params.get("exercise"));
 
-        if (exercise === "squat" || exercise === "side_stretch") {
-            selectExercise(exercise);
-        }
+        selectExercise(exercise === "side_bend" ? "side_bend" : "squat");
 
 
         // 選擇姿勢辨識模型後，自動滑到授予權限

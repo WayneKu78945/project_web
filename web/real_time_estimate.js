@@ -11,7 +11,8 @@ const liveCountdownNumber = document.getElementById("real_time_estimate_countdow
 const liveStop = document.getElementById("real_time_estimate_stop");
 const adviceList = document.getElementById("advice_list");
 
-const clipDurationMs = 3400;
+const clipDurationsMs = { squat: 3400, side_bend: 3400 };
+let clipDurationMs = clipDurationsMs.squat;
 const countdownSeconds = 5;
 
 const resultFields = {
@@ -35,6 +36,7 @@ let isRealtimeRunning = false;
 let isSendingClip = false;
 let clipIndex = 0;
 let realtimeRunId = 0;
+let realtimeExercise = "squat";
 
 function updateLiveStatus(message) {
   if (liveStatus) {
@@ -205,6 +207,7 @@ function stopRealtimeLoop() {
     activeUploadController.abort();
     activeUploadController = null;
   }
+  isSendingClip = false;
 
   if (currentRecorder && currentRecorder.state !== "inactive") {
     currentRecorder.stop();
@@ -229,6 +232,8 @@ function startRealtimeLoop() {
   }
 
   isRealtimeRunning = true;
+  realtimeExercise = getSelectedExercise();
+  clipDurationMs = clipDurationsMs[realtimeExercise];
   realtimeRunId += 1;
   const runId = realtimeRunId;
 
@@ -260,7 +265,7 @@ async function runCountdownThenRecord(runId) {
   recordAndSendNextClip(runId);
 }
 
-function recordClip(stream) {
+function recordClip(stream, durationMs, clipNumber) {
   return new Promise(function (resolve, reject) {
     const mimeType = getSupportedRecorderMimeType();
     const chunks = [];
@@ -288,7 +293,9 @@ function recordClip(stream) {
     };
 
     recorder.onstop = function () {
-      currentRecorder = null;
+      if (currentRecorder === recorder) {
+        currentRecorder = null;
+      }
 
       if (chunks.length === 0) {
         resolve(null);
@@ -300,7 +307,7 @@ function recordClip(stream) {
       const blob = new Blob(chunks, { type: blobType });
       const file = new File(
         [blob],
-        "real_time_clip_" + String(clipIndex).padStart(4, "0") + "." + extension,
+        "real_time_clip_" + String(clipNumber).padStart(4, "0") + "." + extension,
         { type: blobType }
       );
 
@@ -313,7 +320,7 @@ function recordClip(stream) {
       if (recorder.state !== "inactive") {
         recorder.stop();
       }
-    }, clipDurationMs);
+    }, durationMs);
   });
 }
 
@@ -329,8 +336,10 @@ async function recordAndSendNextClip(runId) {
 
   try {
     clipIndex += 1;
-    updateLiveStatus("正在錄製第 " + clipIndex + " 段 3.4 秒影片...");
-    const file = await recordClip(currentCameraStream);
+    const exercise = realtimeExercise;
+    const modelSize = getSelectedModelSize();
+    updateLiveStatus("正在錄製第 " + clipIndex + " 段 " + clipDurationMs / 1000 + " 秒影片...");
+    const file = await recordClip(currentCameraStream, clipDurationMs, clipIndex);
 
     if (!file) {
       if (isRealtimeRunning) {
@@ -346,8 +355,11 @@ async function recordAndSendNextClip(runId) {
     updateLiveStatus(
       "第 " + clipIndex + " 段錄製完成，大小 " + formatBytes(file.size) + "，準備送出..."
     );
-    await sendRealtimeClip(file, runId);
+    await sendRealtimeClip(file, runId, exercise, modelSize);
   } catch (error) {
+    if (runId !== realtimeRunId) {
+      return;
+    }
     if (!isRealtimeRunning || error.name === "AbortError") {
       updateLiveStatus("即時估測已停止。");
       return;
@@ -365,17 +377,19 @@ async function recordAndSendNextClip(runId) {
   }
 }
 
-async function sendRealtimeClip(file, runId) {
+async function sendRealtimeClip(file, runId, exercise, modelSize) {
   if (!isRealtimeRunning || runId !== realtimeRunId) {
     return;
   }
 
   const formData = new FormData();
   formData.append("video", file);
-  formData.append("model_size", getSelectedModelSize());
+  formData.append("model_size", modelSize);
+  formData.append("exercise", exercise);
 
   isSendingClip = true;
-  activeUploadController = new AbortController();
+  const uploadController = new AbortController();
+  activeUploadController = uploadController;
   updateLiveStatus("正在送出第 " + clipIndex + " 段影片並等待模型回傳...");
   setRealtimeState("loading", cameraPanel.classList.contains("has-result"));
 
@@ -387,7 +401,7 @@ async function sendRealtimeClip(file, runId) {
     const response = await fetch("/real-time-estimate", {
       method: "POST",
       body: formData,
-      signal: activeUploadController.signal
+      signal: uploadController.signal
     });
     const data = await response.json();
 
@@ -401,12 +415,15 @@ async function sendRealtimeClip(file, runId) {
       renderResult(data, file);
     }
   } finally {
-    isSendingClip = false;
-    activeUploadController = null;
+    if (activeUploadController === uploadController) {
+      isSendingClip = false;
+      activeUploadController = null;
+    }
   }
 }
 
-function renderAdvice(assessment) {
+function renderAdvice(assessment, exercise) {
+  if (window.exerciseFeedback?.render(assessment, exercise, adviceList)) return;
   if (!adviceList) {
     return;
   }
@@ -574,12 +591,13 @@ function renderResult(data, file) {
   resultFields.probLow.textContent = formatPercent(data.probabilities && data.probabilities.low);
   resultFields.probMid.textContent = formatPercent(data.probabilities && data.probabilities.mid);
   resultFields.probHigh.textContent = formatPercent(data.probabilities && data.probabilities.high);
-  renderAdvice(data.assessment);
+  renderAdvice(data.assessment, data.exercise);
   window.poseVisualizer?.setAnimation(
     data.pose_animation,
     data.corrected_pose,
     data.assessment,
-    clipIndex
+    clipIndex,
+    data.exercise
   );
 
   updateLiveStatus("第 " + clipIndex + " 段分析完成，正在準備下一段...");
@@ -666,5 +684,13 @@ if (liveToggle) {
 if (liveStop) {
   liveStop.addEventListener("click", stopRealtimeLoop);
 }
+
+document.querySelectorAll(".realtime-exercise-card").forEach(function (card) {
+  card.addEventListener("click", function () {
+    if (isRealtimeRunning && normalizeExercise(card.dataset.exercise) !== realtimeExercise) {
+      stopRealtimeLoop();
+    }
+  });
+});
 
 })();

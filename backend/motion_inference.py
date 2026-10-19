@@ -9,6 +9,10 @@ import numpy as np
 import torch
 from ultralytics import YOLO
 
+try:
+    from .exercise_config import EXERCISES, normalize_exercise
+except ImportError:
+    from exercise_config import EXERCISES, normalize_exercise
 
 warnings.filterwarnings(
     "ignore",
@@ -20,10 +24,7 @@ warnings.filterwarnings(
 BASE_DIR = Path(__file__).resolve().parent.parent
 BACKEND_DIR = Path(__file__).resolve().parent
 
-MODEL_PATH = BACKEND_DIR / "motion_detect_model.pth"
 CONFIG_PATH = BACKEND_DIR / "motion_config.py"
-LABEL_NAMES = ("low", "mid", "high")
-CLASS_TO_TS = np.array([22.80, 35.67, 45.58], dtype=np.float32)
 POSE_MODEL_FILES = {
     "small": ("yolo26n-pose.pt", "yolo26n.pt"),
     "middle": ("yolo26m-pose.pt", "yolo26m.pt"),
@@ -46,7 +47,7 @@ POSE_ANIMATION_FPS = 15.0
 
 _lock = threading.Lock()
 _pose_models = {}
-_recognizer = None
+_recognizers = {}
 _device = None
 
 
@@ -183,19 +184,21 @@ def _resolve_pose_model_path(model_size):
     )
 
 
-def _load_models(model_size="large"):
-    global _recognizer, _device
+def _load_models(model_size="large", exercise="squat"):
+    global _device
 
+    exercise = normalize_exercise(exercise)
     model_size = _normalize_model_size(model_size)
-    if model_size in _pose_models and _recognizer is not None:
-        return _pose_models[model_size], _recognizer, _device, model_size
+    if model_size in _pose_models and exercise in _recognizers:
+        return _pose_models[model_size], _recognizers[exercise], _device, model_size
 
     with _lock:
-        if model_size in _pose_models and _recognizer is not None:
-            return _pose_models[model_size], _recognizer, _device, model_size
+        if model_size in _pose_models and exercise in _recognizers:
+            return _pose_models[model_size], _recognizers[exercise], _device, model_size
 
-        if not MODEL_PATH.exists():
-            raise FileNotFoundError(f"Missing model checkpoint: {MODEL_PATH}")
+        model_path = BACKEND_DIR / EXERCISES[exercise]["checkpoint"]
+        if not model_path.exists():
+            raise FileNotFoundError(f"Missing model checkpoint: {model_path}")
         if not CONFIG_PATH.exists():
             raise FileNotFoundError(f"Missing model config: {CONFIG_PATH}")
 
@@ -203,21 +206,22 @@ def _load_models(model_size="large"):
         from mmaction.apis import init_recognizer
 
         _device = "cuda" if torch.cuda.is_available() else "cpu"
-        pose_model_path, model_size = _resolve_pose_model_path(model_size)
-        pose_model = YOLO(pose_model_path)
-        pose_model.to(_device)
-        _pose_models[model_size] = pose_model
+        if model_size not in _pose_models:
+            pose_model_path, model_size = _resolve_pose_model_path(model_size)
+            pose_model = YOLO(pose_model_path)
+            pose_model.to(_device)
+            _pose_models[model_size] = pose_model
 
-        if _recognizer is None:
-            _recognizer = init_recognizer(
-                str(CONFIG_PATH), str(MODEL_PATH), device=_device
+        if exercise not in _recognizers:
+            _recognizers[exercise] = init_recognizer(
+                str(CONFIG_PATH), str(model_path), device=_device
             )
 
-        return pose_model, _recognizer, _device, model_size
+        return _pose_models[model_size], _recognizers[exercise], _device, model_size
 
 
 def _get_center_person(results, frame_width, frame_height):
-    if not results or len(results[0].keypoints.xy) == 0:
+    if not results or results[0].keypoints is None or len(results[0].keypoints.xy) == 0:
         return None, None
 
     frame_center_x = frame_width / 2
@@ -253,7 +257,8 @@ def _get_center_person(results, frame_width, frame_height):
     return keypoints, conf
 
 
-def _extract_skeleton(video_path, pose_model, device):
+def _extract_skeleton(video_path, pose_model, device, exercise="squat"):
+    exercise = normalize_exercise(exercise)
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
         raise RuntimeError(f"Cannot open video: {video_path}")
@@ -291,8 +296,8 @@ def _extract_skeleton(video_path, pose_model, device):
                 keypoints = keypoints.astype(np.float32)
                 scores = scores.astype(np.float32)
 
-            for invalid_idx in INVALID_KEYPOINTS:
-                scores[invalid_idx] = 0.0
+            if exercise == "squat":
+                scores[list(INVALID_KEYPOINTS)] = 0.0
 
             raw_keypoints.append(keypoints.copy())
             keypoints = smoother.update(keypoints, conf_scores=scores, dt=dt)
@@ -338,32 +343,68 @@ def _score_to_label(score):
     return 2
 
 
-def predict_video_score(video_path, model_size="large"):
-    pose_model, recognizer, device, model_size = _load_models(model_size)
+def _classifier_input(keypoint, raw_keypoint, keypoint_score, fps, exercise):
+    if exercise == "squat":
+        return keypoint, keypoint_score
+    # Match the shared training extractor (backend/test.py), which masks the
+    # facial joints before confidence-gated smoothing. Assessment keeps them.
+    scores = keypoint_score.copy()
+    scores[..., list(INVALID_KEYPOINTS)] = 0.0
+    smoother = OneEuroFilter()
+    points = np.array([
+        smoother.update(frame, conf_scores=confidence, dt=1.0 / fps)
+        for frame, confidence in zip(raw_keypoint[0], scores[0])
+    ], dtype=np.float32)[np.newaxis, ...]
+    return points, scores
+
+
+def _assessment_functions(exercise):
+    if exercise == "side_bend":
+        # Allow both `python backend/server.py` and package imports.
+        if str(BASE_DIR) not in sys.path:
+            sys.path.insert(0, str(BASE_DIR))
+        from estimate_Standing_Overhead_Side_Bend import (
+            SideBendAssessmentConfig, analyze_side_bend, correct_side_bend_pose_from_user,
+        )
+        return SideBendAssessmentConfig, analyze_side_bend, correct_side_bend_pose_from_user
+    if __package__:
+        from .estimate_algorithm import (
+            SquatAssessmentConfig, analyze_squat, correct_squat_pose_from_user,
+        )
+    else:
+        from estimate_algorithm import (
+            SquatAssessmentConfig, analyze_squat, correct_squat_pose_from_user,
+        )
+    return SquatAssessmentConfig, analyze_squat, correct_squat_pose_from_user
+
+
+def predict_video_score(video_path, model_size="large", exercise="squat"):
+    exercise = normalize_exercise(exercise)
+    spec = EXERCISES[exercise]
+    pose_model, recognizer, device, model_size = _load_models(model_size, exercise)
     _add_mmaction_candidates_to_path()
     from mmaction.apis import inference_recognizer
 
     keypoint, raw_keypoint, keypoint_score, img_shape, total_frames, fps = _extract_skeleton(
-        video_path, pose_model, device
+        video_path, pose_model, device, exercise=exercise
     )
-    from estimate_algorithm import (
-        SquatAssessmentConfig,
-        analyze_squat,
-        correct_squat_pose_from_user,
-    )
+    config_class, analyze, correct = _assessment_functions(exercise)
 
-    assessment_config = SquatAssessmentConfig(keypoint_conf=CONF_GATING_THRESHOLD)
+    assessment_config = config_class(keypoint_conf=CONF_GATING_THRESHOLD)
 
-    assessment = analyze_squat(
+    assessment = analyze(
         keypoint,
         keypoint_score,
         fps=fps,
         config=assessment_config,
     )
 
+    classifier_points, classifier_scores = _classifier_input(
+        keypoint, raw_keypoint, keypoint_score, fps, exercise
+    )
     data = dict(
-        keypoint=keypoint,
-        keypoint_score=keypoint_score,
+        keypoint=classifier_points,
+        keypoint_score=classifier_scores,
         img_shape=img_shape,
         original_shape=img_shape,
         total_frames=total_frames,
@@ -372,9 +413,13 @@ def predict_video_score(video_path, model_size="large"):
 
     result = inference_recognizer(recognizer, data)
     probs = _get_pred_scores(result)
-    predicted_score = float((probs * CLASS_TO_TS).sum())
+    predicted_score = (
+        float((probs * np.asarray(spec["class_to_ts"], dtype=np.float32)).sum())
+        if spec["class_to_ts"] is not None else None
+    )
     predicted_label = int(np.argmax(probs))
-    label_from_score = _score_to_label(predicted_score)
+    label_from_score = _score_to_label(predicted_score) if predicted_score is not None else None
+    label_names = spec["label_names"]
 
     # Sample the animation along the original timeline at 15 FPS. Videos with
     # a lower source frame rate keep every frame instead of duplicating poses.
@@ -391,13 +436,52 @@ def predict_video_score(video_path, model_size="large"):
         "fps": round(float(fps), 3),
         "sampling_fps": round(min(float(fps), POSE_ANIMATION_FPS), 3),
     }
-    corrected_full = correct_squat_pose_from_user(
+    corrected_full = correct(
         raw_keypoint,
         keypoint_score,
         assessment=assessment,
         config=assessment_config,
     )
-    corrected_assessment = analyze_squat(
+    if exercise == "squat":
+        _check_corrected_squat(corrected_full, assessment, assessment_config, fps, analyze)
+    corrected_pose = {
+        **{key: value for key, value in corrected_full.items()
+           if key not in {"keypoints", "confidence"}},
+        "keypoints": np.asarray(corrected_full["keypoints"])[frame_indices].tolist(),
+        "confidence": np.asarray(corrected_full["confidence"])[frame_indices].tolist(),
+    }
+
+    return {
+        "exercise": exercise,
+        "score": round(predicted_score, 2) if predicted_score is not None else None,
+        "score_status": "available" if predicted_score is not None else "unconfigured",
+        "assessment_score": assessment["summary"].get("total_score"),
+        "predicted_label": predicted_label,
+        "predicted_label_name": label_names[predicted_label] if label_names else None,
+        "label_mapping_status": "available" if label_names else "unconfigured",
+        "predicted_label_from_score": label_from_score,
+        "predicted_label_from_score_name": (
+            label_names[label_from_score] if label_names and label_from_score is not None else None
+        ),
+        "confidence": round(float(np.max(probs)), 4),
+        "class_probabilities": [round(float(prob), 4) for prob in probs],
+        "probabilities": {
+            name: round(float(probs[index]), 4)
+            for index, name in enumerate(label_names or ("class_0", "class_1", "class_2"))
+        },
+        "total_frames": int(total_frames),
+        "fps": round(float(fps), 3),
+        "img_shape": [int(img_shape[0]), int(img_shape[1])],
+        "device": device,
+        "pose_model_size": model_size,
+        "assessment": assessment,
+        "pose_animation": pose_animation,
+        "corrected_pose": corrected_pose,
+    }
+
+
+def _check_corrected_squat(corrected_full, assessment, assessment_config, fps, analyze):
+    corrected_assessment = analyze(
         np.asarray(corrected_full["keypoints"], dtype=np.float32),
         np.asarray(corrected_full["confidence"], dtype=np.float32),
         fps=fps,
@@ -413,31 +497,3 @@ def predict_video_score(video_path, model_size="large"):
             f"Rep {rep['index']}: {note}" for note in rep["cf"]["violations"]
         )
     corrected_full["remaining_violations"] = remaining_violations
-    corrected_pose = {
-        **{key: value for key, value in corrected_full.items()
-           if key not in {"keypoints", "confidence"}},
-        "keypoints": np.asarray(corrected_full["keypoints"])[frame_indices].tolist(),
-        "confidence": np.asarray(corrected_full["confidence"])[frame_indices].tolist(),
-    }
-
-    return {
-        "score": round(predicted_score, 2),
-        "predicted_label": predicted_label,
-        "predicted_label_name": LABEL_NAMES[predicted_label],
-        "predicted_label_from_score": label_from_score,
-        "predicted_label_from_score_name": LABEL_NAMES[label_from_score],
-        "confidence": round(float(np.max(probs)), 4),
-        "probabilities": {
-            "low": round(float(probs[0]), 4),
-            "mid": round(float(probs[1]), 4),
-            "high": round(float(probs[2]), 4),
-        },
-        "total_frames": int(total_frames),
-        "fps": round(float(fps), 3),
-        "img_shape": [int(img_shape[0]), int(img_shape[1])],
-        "device": device,
-        "pose_model_size": model_size,
-        "assessment": assessment,
-        "pose_animation": pose_animation,
-        "corrected_pose": corrected_pose,
-    }
