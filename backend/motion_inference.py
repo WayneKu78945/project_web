@@ -189,21 +189,23 @@ def _load_models(model_size="large", exercise="squat"):
 
     exercise = normalize_exercise(exercise)
     model_size = _normalize_model_size(model_size)
-    if model_size in _pose_models and exercise in _recognizers:
-        return _pose_models[model_size], _recognizers[exercise], _device, model_size
+    checkpoint = EXERCISES[exercise]["checkpoint"]
+    if model_size in _pose_models and (checkpoint is None or exercise in _recognizers):
+        return _pose_models[model_size], _recognizers.get(exercise), _device, model_size
 
     with _lock:
-        if model_size in _pose_models and exercise in _recognizers:
-            return _pose_models[model_size], _recognizers[exercise], _device, model_size
+        if model_size in _pose_models and (checkpoint is None or exercise in _recognizers):
+            return _pose_models[model_size], _recognizers.get(exercise), _device, model_size
 
-        model_path = BACKEND_DIR / EXERCISES[exercise]["checkpoint"]
-        if not model_path.exists():
-            raise FileNotFoundError(f"Missing model checkpoint: {model_path}")
-        if not CONFIG_PATH.exists():
-            raise FileNotFoundError(f"Missing model config: {CONFIG_PATH}")
+        if checkpoint is not None:
+            model_path = BACKEND_DIR / checkpoint
+            if not model_path.exists():
+                raise FileNotFoundError(f"Missing model checkpoint: {model_path}")
+            if not CONFIG_PATH.exists():
+                raise FileNotFoundError(f"Missing model config: {CONFIG_PATH}")
 
-        _add_mmaction_candidates_to_path()
-        from mmaction.apis import init_recognizer
+            _add_mmaction_candidates_to_path()
+            from mmaction.apis import init_recognizer
 
         _device = "cuda" if torch.cuda.is_available() else "cpu"
         if model_size not in _pose_models:
@@ -212,12 +214,12 @@ def _load_models(model_size="large", exercise="squat"):
             pose_model.to(_device)
             _pose_models[model_size] = pose_model
 
-        if exercise not in _recognizers:
+        if checkpoint is not None and exercise not in _recognizers:
             _recognizers[exercise] = init_recognizer(
                 str(CONFIG_PATH), str(model_path), device=_device
             )
 
-        return _pose_models[model_size], _recognizers[exercise], _device, model_size
+        return _pose_models[model_size], _recognizers.get(exercise), _device, model_size
 
 
 def _get_center_person(results, frame_width, frame_height):
@@ -359,6 +361,13 @@ def _classifier_input(keypoint, raw_keypoint, keypoint_score, fps, exercise):
 
 
 def _assessment_functions(exercise):
+    if exercise == "plank":
+        if str(BASE_DIR) not in sys.path:
+            sys.path.insert(0, str(BASE_DIR))
+        from estimate_Forearm_Plank import (
+            PlankAssessmentConfig, analyze_plank, correct_plank_pose_from_user,
+        )
+        return PlankAssessmentConfig, analyze_plank, correct_plank_pose_from_user
     if exercise == "side_bend":
         # Allow both `python backend/server.py` and package imports.
         if str(BASE_DIR) not in sys.path:
@@ -382,8 +391,6 @@ def predict_video_score(video_path, model_size="large", exercise="squat"):
     exercise = normalize_exercise(exercise)
     spec = EXERCISES[exercise]
     pose_model, recognizer, device, model_size = _load_models(model_size, exercise)
-    _add_mmaction_candidates_to_path()
-    from mmaction.apis import inference_recognizer
 
     keypoint, raw_keypoint, keypoint_score, img_shape, total_frames, fps = _extract_skeleton(
         video_path, pose_model, device, exercise=exercise
@@ -393,33 +400,46 @@ def predict_video_score(video_path, model_size="large", exercise="squat"):
     assessment_config = config_class(keypoint_conf=CONF_GATING_THRESHOLD)
 
     assessment = analyze(
-        keypoint,
+        raw_keypoint if exercise == "plank" else keypoint,
         keypoint_score,
         fps=fps,
         config=assessment_config,
     )
 
-    classifier_points, classifier_scores = _classifier_input(
-        keypoint, raw_keypoint, keypoint_score, fps, exercise
-    )
-    data = dict(
-        keypoint=classifier_points,
-        keypoint_score=classifier_scores,
-        img_shape=img_shape,
-        original_shape=img_shape,
-        total_frames=total_frames,
-        label=-1,
-    )
+    probs = None
+    predicted_score = None
+    predicted_label = None
+    if spec["checkpoint"] is not None:
+        _add_mmaction_candidates_to_path()
+        from mmaction.apis import inference_recognizer
 
-    result = inference_recognizer(recognizer, data)
-    probs = _get_pred_scores(result)
-    predicted_score = (
-        float((probs * np.asarray(spec["class_to_ts"], dtype=np.float32)).sum())
-        if spec["class_to_ts"] is not None else None
-    )
-    predicted_label = int(np.argmax(probs))
-    label_from_score = _score_to_label(predicted_score) if predicted_score is not None else None
+        classifier_points, classifier_scores = _classifier_input(
+            keypoint, raw_keypoint, keypoint_score, fps, exercise
+        )
+        data = dict(
+            keypoint=classifier_points,
+            keypoint_score=classifier_scores,
+            img_shape=img_shape,
+            original_shape=img_shape,
+            total_frames=total_frames,
+            label=-1,
+        )
+
+        result = inference_recognizer(recognizer, data)
+        probs = _get_pred_scores(result)
+        predicted_score = (
+            float((probs * np.asarray(spec["class_to_ts"], dtype=np.float32)).sum())
+            if spec["class_to_ts"] is not None else None
+        )
+        predicted_label = int(np.argmax(probs))
+    assessment_score = assessment["summary"].get("total_score")
+    if exercise == "plank" and assessment_score is not None:
+        predicted_score = float(assessment_score) / 2
     label_names = spec["label_names"]
+    label_from_score = (
+        _score_to_label(predicted_score)
+        if predicted_score is not None and label_names else None
+    )
 
     # Sample the animation along the original timeline at 15 FPS. Videos with
     # a lower source frame rate keep every frame instead of duplicating poses.
@@ -455,7 +475,7 @@ def predict_video_score(video_path, model_size="large", exercise="squat"):
         "exercise": exercise,
         "score": round(predicted_score, 2) if predicted_score is not None else None,
         "score_status": "available" if predicted_score is not None else "unconfigured",
-        "assessment_score": assessment["summary"].get("total_score"),
+        "assessment_score": assessment_score,
         "predicted_label": predicted_label,
         "predicted_label_name": label_names[predicted_label] if label_names else None,
         "label_mapping_status": "available" if label_names else "unconfigured",
@@ -463,12 +483,12 @@ def predict_video_score(video_path, model_size="large", exercise="squat"):
         "predicted_label_from_score_name": (
             label_names[label_from_score] if label_names and label_from_score is not None else None
         ),
-        "confidence": round(float(np.max(probs)), 4),
-        "class_probabilities": [round(float(prob), 4) for prob in probs],
+        "confidence": round(float(np.max(probs)), 4) if probs is not None else None,
+        "class_probabilities": [round(float(prob), 4) for prob in probs] if probs is not None else [],
         "probabilities": {
             name: round(float(probs[index]), 4)
             for index, name in enumerate(label_names or ("class_0", "class_1", "class_2"))
-        },
+        } if probs is not None else {},
         "total_frames": int(total_frames),
         "fps": round(float(fps), 3),
         "img_shape": [int(img_shape[0]), int(img_shape[1])],

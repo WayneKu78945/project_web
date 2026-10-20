@@ -1,0 +1,72 @@
+/* 沿用深蹲教學樣式，補上側彎說明的換行、清單與結果卡片排版。 */
+.side-bend-guide .squat-hero p {
+  max-width: 860px;
+  white-space: normal;
+}
+
+.side-bend-guide .squat-hero p + p {
+  margin-top: 12px;
+}
+
+.side-bend-guide .squat-hero .exercise-english {
+  margin-bottom: 28px;
+  color: #7c6f67;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.side-bend-guide .movement-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.side-bend-guide .check-number {
+  display: block;
+  margin-bottom: 14px;
+  padding-top: 0;
+}
+
+.side-bend-guide .check-list {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  color: #4b5563;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.side-bend-guide .check-list:last-child,
+.side-bend-guide .rhythm-intro:last-child {
+  margin-bottom: 0;
+}
+
+.side-bend-guide .check-list li::marker {
+  color: #a88f7e;
+}
+
+.side-bend-guide .result-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.side-bend-guide .result-grid h3 small {
+  margin-left: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #7c6f67;
+}
+
+@media (max-width: 900px) {
+  .side-bend-guide .result-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .side-bend-guide .squat-hero p {
+    max-width: 340px;
+  }
+
+  .side-bend-guide .check-list {
+    font-size: 14px;
+  }
+}

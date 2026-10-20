@@ -60,7 +60,7 @@
     return [minX - marginX, minY - marginY, maxX + marginX, maxY + marginY];
   }
 
-  function drawFigure(canvas, points, confidence, color, figureBounds) {
+  function drawFigure(canvas, points, confidence, color, figureBounds, side = null) {
     const { ctx, width, height } = fitCanvas(canvas);
     ctx.clearRect(0, 0, width, height);
     if (!points || !figureBounds) return;
@@ -70,18 +70,52 @@
     const top = (height - (maxY - minY) * scale) / 2;
     const mapped = points.map(([x, y]) => [left + (x - minX) * scale, top + (y - minY) * scale]);
     const visible = index => Number(confidence[index]) >= 0.3 &&
+      Number.isFinite(points[index]?.[0]) && Number.isFinite(points[index]?.[1]) &&
       Number.isFinite(mapped[index]?.[0]) && Number.isFinite(mapped[index]?.[1]);
+    const selected = side === "left" ? new Set([5, 7, 9, 11, 13, 15]) :
+      side === "right" ? new Set([6, 8, 10, 12, 14, 16]) : null;
 
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 7;
     ctx.lineCap = "round";
-    ctx.beginPath();
-    edges.forEach(([a, b]) => {
-      if (!visible(a) || !visible(b)) return;
-      ctx.moveTo(mapped[a][0], mapped[a][1]);
-      ctx.lineTo(mapped[b][0], mapped[b][1]);
+    if (selected) {
+      const [shoulder, hip, ankle] = side === "left" ? [5, 11, 15] : [6, 12, 16];
+      if (visible(shoulder) && visible(ankle)) {
+        ctx.strokeStyle = "#55a0b9";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(...mapped[shoulder]);
+        ctx.lineTo(...mapped[ankle]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Show the hip's distance from the shoulder-to-ankle baseline.
+        const [sx, sy] = mapped[shoulder];
+        const dx = mapped[ankle][0] - sx, dy = mapped[ankle][1] - sy;
+        const lengthSquared = dx * dx + dy * dy;
+        if (visible(hip) && lengthSquared > 1e-9) {
+          const t = ((mapped[hip][0] - sx) * dx + (mapped[hip][1] - sy) * dy) / lengthSquared;
+          ctx.beginPath();
+          ctx.moveTo(...mapped[hip]);
+          ctx.lineTo(sx + t * dx, sy + t * dy);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Draw the other side first so the assessed side stays visible on top.
+    const layers = selected ? [false, true] : [true];
+    layers.forEach(active => {
+      ctx.strokeStyle = active ? color : "#cdcfca";
+      ctx.lineWidth = active ? 7 : 2;
+      ctx.beginPath();
+      edges.forEach(([a, b]) => {
+        if (!visible(a) || !visible(b)) return;
+        if (selected && (selected.has(a) && selected.has(b)) !== active) return;
+        ctx.moveTo(mapped[a][0], mapped[a][1]);
+        ctx.lineTo(mapped[b][0], mapped[b][1]);
+      });
+      ctx.stroke();
     });
-    ctx.stroke();
 
     // Infer a simple head from the shoulders and hips for a consistent stick figure.
     if (visible(5) && visible(6) && visible(11) && visible(12)) {
@@ -96,14 +130,17 @@
     }
 
     ctx.fillStyle = "#fff";
-    ctx.strokeStyle = color;
     ctx.lineWidth = 2;
-    mapped.forEach(([x, y], index) => {
-      if (index < 5 || !visible(index)) return;
-      ctx.beginPath();
-      ctx.arc(x, y, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+    layers.forEach(active => {
+      ctx.strokeStyle = active ? color : "#bebeb9";
+      mapped.forEach(([x, y], index) => {
+        if (index < 5 || !visible(index)) return;
+        if (selected && selected.has(index) !== active) return;
+        ctx.beginPath();
+        ctx.arc(x, y, active ? 4 : 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
     });
   }
 
@@ -120,8 +157,16 @@
       Math.floor((elapsed % (duration + 450)) / 1000 * fps));
     let index = 0;
     while (index + 1 < frames.length && frames[index + 1] <= currentFrame) index += 1;
-    drawFigure(userCanvas, animation.raw[index], animation.confidence[index], "#587b77", userBounds);
-    drawFigure(analysisCanvas, correctedPose.keypoints[index], correctedPose.confidence[index], "#638267", correctedBounds);
+    // Assessment frames use source-video indices, not the sampled animation index.
+    const isPlank = exercise === "plank";
+    const frame = frames[index];
+    const userSide = isPlank ? assessment?.frames?.[frame]?.side ||
+      assessment?.metadata?.selected_side : null;
+    const correctedAssessment = correctedPose.corrected_assessment;
+    const correctedSide = isPlank ? correctedAssessment?.frames?.[frame]?.side ||
+      correctedAssessment?.metadata?.selected_side || correctedPose.selected_side || userSide : null;
+    drawFigure(userCanvas, animation.raw[index], animation.confidence[index], "#587b77", userBounds, userSide);
+    drawFigure(analysisCanvas, correctedPose.keypoints[index], correctedPose.confidence[index], "#638267", correctedBounds, correctedSide);
     const rep = assessment?.repetitions?.find(item =>
       frames[index] >= item.start_frame && frames[index] <= item.end_frame
     );
@@ -205,6 +250,9 @@
       status.textContent = isLiveClip
         ? `同步重播第 ${clipNumber} 段使用者動作與校正動作；下一段分析完成後會更新。`
         : "同步重播上傳影片的原始動作與校正後動作。";
+      if (exercise === "plank") {
+        status.textContent += "深色為主要評估側，淺灰色為另一側，虛線為肩膀至腳踝的參考線。";
+      }
       draw();
     }
   };

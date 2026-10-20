@@ -54,7 +54,7 @@ function getSelectedExercise() {
   const exercise = normalizeExercise(
     selected?.dataset.exercise || new URLSearchParams(window.location.search).get("exercise")
   );
-  return exercise === "side_bend" ? "side_bend" : "squat";
+  return ["squat", "side_bend", "plank"].includes(exercise) ? exercise : "squat";
 }
 
 function setUploadState(state) {
@@ -84,11 +84,26 @@ function formatDuration(seconds) {
 }
 
 function formatPercent(value) {
+  if (value == null) return "--";
   const numeric = Number(value);
   if (!Number.isFinite(numeric)) {
     return "--";
   }
   return (numeric * 100).toFixed(1) + "%";
+}
+
+function formatScore(value) {
+  return typeof value === "number" && Number.isFinite(value)
+    ? String(Number(value.toFixed(2)))
+    : "--";
+}
+
+function updatePlankScoreNotice(exercise) {
+  const isPlank = exercise === "plank";
+  const notice = document.getElementById("plank_score_notice");
+  const probabilities = document.getElementById("classification_probabilities");
+  if (notice) notice.hidden = !isPlank;
+  if (probabilities) probabilities.hidden = isPlank;
 }
 
 function createAdviceItem(title, message, isGood) {
@@ -303,7 +318,7 @@ function renderResult(data, file, duration) {
   }
 
   resultFields.filename.textContent = file.name;
-  resultFields.score.textContent = data.score ?? "--";
+  resultFields.score.textContent = formatScore(data.score);
   resultFields.label.textContent = data.predicted_label_name ?? "--";
   resultFields.size.textContent = formatBytes(file.size);
   resultFields.duration.textContent = formatDuration(duration);
@@ -313,6 +328,7 @@ function renderResult(data, file, duration) {
   resultFields.probLow.textContent = formatPercent(data.probabilities && data.probabilities.low);
   resultFields.probMid.textContent = formatPercent(data.probabilities && data.probabilities.mid);
   resultFields.probHigh.textContent = formatPercent(data.probabilities && data.probabilities.high);
+  updatePlankScoreNotice(data.exercise);
   renderAdvice(data.assessment, data.exercise);
 
   setUploadState("result");

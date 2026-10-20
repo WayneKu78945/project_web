@@ -148,7 +148,7 @@ COCO_KEYPOINTS = [
 # ====== 設定 ======
 class Config:
     # 模型設定
-    POSE_MODEL_PATH = "yolo26x-pose.pt"
+    POSE_MODEL_PATH = "yolo26m-pose.pt"
     CONFIDENCE_THRESHOLD = 0.5
     
     # 資料集路徑

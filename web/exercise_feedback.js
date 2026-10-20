@@ -118,6 +118,7 @@
     isSideBend, directionName, sideBendAdvice, render,
     correctionName: label => corrections[label] || "姿勢調整",
     phaseText(rep, assessment, exercise) {
+      if (exercise === "plank") return "平板支撐校正姿勢";
       const sideBend = isSideBend(assessment, exercise);
       if (!rep) return sideBend ? "側彎校正姿勢" : "深蹲校正姿勢";
       return sideBend ? `${repName(rep)}側彎校正` : `第 ${rep.index} 下深蹲校正`;

@@ -1,0 +1,35 @@
+/* 沿用深蹲教學樣式，調整平板支撐內容的換行與段落間距。 */
+.plank-guide .squat-hero p {
+  max-width: 780px;
+  white-space: normal;
+}
+
+.plank-guide .simple-item p + p {
+  margin-top: 10px;
+}
+
+.plank-guide .posture-errors {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  color: #4b5563;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.plank-guide .posture-errors li::marker {
+  color: #a88f7e;
+}
+
+.plank-guide .rhythm-intro:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 767px) {
+  .plank-guide .squat-hero p {
+    max-width: 340px;
+  }
+
+  .plank-guide .posture-errors {
+    font-size: 14px;
+  }
+}

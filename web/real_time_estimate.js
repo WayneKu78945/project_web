@@ -11,7 +11,7 @@ const liveCountdownNumber = document.getElementById("real_time_estimate_countdow
 const liveStop = document.getElementById("real_time_estimate_stop");
 const adviceList = document.getElementById("advice_list");
 
-const clipDurationsMs = { squat: 3400, side_bend: 3400 };
+const clipDurationsMs = { squat: 3400, side_bend: 3400, plank: 3400 };
 let clipDurationMs = clipDurationsMs.squat;
 const countdownSeconds = 5;
 
@@ -99,6 +99,7 @@ function formatDuration(seconds) {
 }
 
 function formatPercent(value) {
+  if (value == null) return "--";
   const numeric = Number(value);
   if (!Number.isFinite(numeric)) {
     return "--";
@@ -581,7 +582,7 @@ function withAdviceRepPrefix(note, message) {
 
 function renderResult(data, file) {
   resultFields.filename.textContent = file.name;
-  resultFields.score.textContent = data.score ?? "--";
+  resultFields.score.textContent = formatScore(data.score);
   resultFields.label.textContent = data.predicted_label_name ?? "--";
   resultFields.size.textContent = formatBytes(file.size);
   resultFields.duration.textContent = formatDuration(clipDurationMs / 1000);
@@ -591,6 +592,7 @@ function renderResult(data, file) {
   resultFields.probLow.textContent = formatPercent(data.probabilities && data.probabilities.low);
   resultFields.probMid.textContent = formatPercent(data.probabilities && data.probabilities.mid);
   resultFields.probHigh.textContent = formatPercent(data.probabilities && data.probabilities.high);
+  updatePlankScoreNotice(data.exercise);
   renderAdvice(data.assessment, data.exercise);
   window.poseVisualizer?.setAnimation(
     data.pose_animation,

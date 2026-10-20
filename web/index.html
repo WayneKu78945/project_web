@@ -77,6 +77,7 @@
             <div class="nav-dropdown-menu">
               <a href="how_to_squat.html">深蹲</a>
               <a href="how_to_side_stretch.html">體側伸展</a>
+              <a href="how_to_plank.html">平板支撐</a>
             </div>
 
           </div>
@@ -258,6 +259,23 @@
 
           </a>
 
+        <!-- 平板支撐 -->
+          <a href="#analysis-section" class="exercise-card" data-exercise="plank">
+
+            <div class="exercise-card-image">
+              <img src="plank.jpg" alt="平板支撐動作示範">
+            </div>
+
+            <div class="exercise-card-content">
+              <h3>平板支撐 <small>Plank</small></h3>
+
+              <span class="exercise-card-link">
+                 開始平板支撐分析 →
+              </span>
+            </div>
+
+          </a>
+
         </div>
 
       </section>
@@ -364,12 +382,15 @@
 
             const exercise = card.dataset.exercise;
 
-            if (!["squat", "side_bend"].includes(exercise)) {
+            if (!["squat", "side_bend", "plank"].includes(exercise)) {
                 return;
             }
 
-            const exerciseName =
-                exercise === "squat" ? "深蹲 Squat" : "體側伸展 Side Stretch";
+            const exerciseName = {
+                squat: "深蹲 Squat",
+                side_bend: "體側伸展 Side Stretch",
+                plank: "平板支撐 Plank"
+            }[exercise];
 
             // 顯示目前選擇的運動
             selectedText.textContent = "已選擇：" + exerciseName;

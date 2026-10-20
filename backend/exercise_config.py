@@ -12,6 +12,12 @@ EXERCISES = {
         "label_names": ("low", "mid", "high"),
         "class_to_ts": (22.80, 35.67, 45.58),
     },
+    "plank": {
+        # Plank currently uses geometric assessment without an STGCN classifier.
+        "checkpoint": None,
+        "label_names": None,
+        "class_to_ts": None,
+    },
 }
 
 
@@ -20,5 +26,5 @@ def normalize_exercise(exercise="squat"):
     if normalized == "side_stretch":
         normalized = "side_bend"
     if normalized not in EXERCISES:
-        raise ValueError("Unknown exercise. Use squat or side_bend.")
+        raise ValueError("Unknown exercise. Use squat, side_bend or plank.")
     return normalized

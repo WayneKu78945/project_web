@@ -8,7 +8,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0">
 
-    <title>即時評分系統｜AI 運動姿勢辨識系統</title>
+    <title>即時評分系統｜AI運動姿勢辨識系統</title>
 
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="real_time_estimate.css">
@@ -68,6 +68,7 @@
             <div class="nav-dropdown-menu">
               <a href="how_to_squat.html">深蹲</a>
               <a href="how_to_side_stretch.html">體側伸展</a>
+              <a href="how_to_plank.html">平板支撐</a>
             </div>
 
           </div>
@@ -162,6 +163,22 @@
 
             <span class="realtime-exercise-name">體側伸展</span>
             <span class="realtime-exercise-en">Side Stretch</span>
+
+          </button>
+
+          <!-- 平板支撐 -->
+          <button
+            type="button"
+            class="realtime-exercise-card"
+            data-exercise="plank"
+            aria-pressed="false">
+
+            <span class="realtime-exercise-icon">
+              <img src="plank_icon.png" alt="平板支撐">
+            </span>
+
+            <span class="realtime-exercise-name">平板支撐</span>
+            <span class="realtime-exercise-en">Plank</span>
 
           </button>
 
@@ -636,7 +653,11 @@
             </h3>
 
 
-            <div class="probability-list">
+            <p class="plank-score-notice" id="plank_score_notice" hidden>
+              平板支撐的評估方式與其他運動項目不同：本功能使用演算法計算分數，未經過 STGCN 分類模型，因此不提供姿勢分類機率。
+            </p>
+
+            <div class="probability-list" id="classification_probabilities">
 
               <div>
 
@@ -783,7 +804,7 @@
         const params = new URLSearchParams(window.location.search);
         const exercise = normalizeExercise(params.get("exercise"));
 
-        selectExercise(exercise === "side_bend" ? "side_bend" : "squat");
+        selectExercise(["squat", "side_bend", "plank"].includes(exercise) ? exercise : "squat");
 
 
         // 選擇姿勢辨識模型後，自動滑到授予權限
